@@ -1,0 +1,15 @@
+{
+  "name": "instafilter-playwright",
+  "version": "1.0.0",
+  "description": "Analisador de conexões do Instagram com automação Playwright",
+  "main": "server.js",
+  "scripts": {
+    "login": "node save-session.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "playwright": "^1.50.0"
+  }
+}

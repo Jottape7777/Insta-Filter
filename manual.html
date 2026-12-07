@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Interativo — InstaFilter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    };
+  </script>
+  <style>
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .slide-animate {
+      animation: fadeSlide 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#060d1f] dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-blue-500 selection:text-white">
+
+  <!-- Cabeçalho Fixo -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-blue-900/60 bg-white/90 dark:bg-[#081126]/90 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a
+          href="index.html"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition flex items-center gap-1.5 shadow-sm"
+        >
+          <span>← Voltar ao Painel</span>
+        </a>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
+            Manual Interativo
+          </span>
+          <h1 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+            InstaFilter — Guia & Arquitetura
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="toggleNotesBtn"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#0c1833] dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70"
+          title="Exibir ou ocultar falas sugeridas para apresentação"
+        >
+          🎤 Roteiro
+        </button>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#0c1833] dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70"
+        >
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel" class="hidden sm:inline">Modo Claro</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-blue-950">
+      <div id="progressBar" class="h-full bg-blue-600 dark:bg-sky-400 transition-all duration-300" style="width: 14.28%"></div>
+    </div>
+  </header>
+
+  <!-- Área Central do Slide -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-between gap-6">
+
+    <!-- Barra Rápida de Capítulos -->
+    <div id="chapterTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+    <!-- Cartão do Conteúdo Atual -->
+    <article
+      id="slideCard"
+      class="flex-1 bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col justify-between"
+    >
+      <div id="slideContentWrapper" class="slide-animate">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span
+            id="slideTag"
+            class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-blue-500/15 dark:text-sky-300 dark:border-blue-400/25"
+          >
+            Seção 01
+          </span>
+          <span id="slideCounter" class="text-xs font-semibold text-slate-400 dark:text-slate-400">
+            1 / 7
+          </span>
+        </div>
+
+        <h2 id="slideTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Título
+        </h2>
+        <p id="slideSubtitle" class="text-sm text-slate-600 dark:text-slate-300/85 mt-1.5 leading-relaxed">
+          Subtítulo
+        </p>
+
+        <div id="slideBody" class="mt-6 text-sm text-slate-700 dark:text-slate-200 space-y-4"></div>
+      </div>
+
+      <!-- Roteiro Opcional do Apresentador -->
+      <aside
+        id="speakerNotesBox"
+        class="hidden mt-8 pt-4 border-t border-slate-200 dark:border-blue-900/60"
+      >
+        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
+          Roteiro de Apresentação
+        </p>
+        <p id="speakerNotesText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic"></p>
+      </aside>
+    </article>
+
+    <!-- Controles Inferiores (Setas Esquerda / Direita) -->
+    <footer class="space-y-3">
+      <div class="flex items-center justify-between gap-4">
+        <button
+          type="button"
+          id="prevBtn"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border-slate-300 disabled:opacity-40 disabled:pointer-events-none dark:bg-[#0c1833] dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70"
+        >
+          <span>←</span>
+          <span>Anterior</span>
+        </button>
+
+        <!-- Bolinhas Indicadoras -->
+        <div id="slideDots" class="flex items-center gap-2"></div>
+
+        <button
+          type="button"
+          id="nextBtn"
+          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 disabled:pointer-events-none shadow-sm"
+        >
+          <span>Próximo</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <p class="text-center text-xs text-slate-500 dark:text-slate-400">
+        Navegação por teclado ativa: pressione
+        <kbd class="px-2 py-0.5 rounded bg-white dark:bg-[#0c1833] border border-slate-300 dark:border-blue-800 text-slate-700 dark:text-sky-300 font-mono text-[11px]">←</kbd>
+        ou
+        <kbd class="px-2 py-0.5 rounded bg-white dark:bg-[#0c1833] border border-slate-300 dark:border-blue-800 text-slate-700 dark:text-sky-300 font-mono text-[11px]">→</kbd>
+        para avançar ou voltar entre as páginas do manual.
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SINCRONIZAÇÃO DE TEMA CLARO / AZUL ESCURO
+    // =========================================================================
+    const THEME_KEY = 'instafilter_theme_v1';
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        htmlEl.classList.remove('dark');
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'Modo Azul Escuro';
+      } else {
+        htmlEl.classList.add('dark');
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'Modo Claro';
+      }
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch (_) {}
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = htmlEl.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    // =========================================================================
+    // 2. CONTEÚDO COMPLETO DAS 7 SEÇÕES DO MANUAL
+    // =========================================================================
+    const slides = [
+      {
+        shortTitle: '1. Arquitetura',
+        tag: 'Seção 01 • Visão Geral',
+        title: 'Visão Geral e Arquitetura do Sistema',
+        subtitle: 'Aplicação local em Node.js, Express, Playwright e Tailwind CSS para coletar, cruzar e classificar conexões de perfis públicos.',
+        body: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
+                Arquivos do Projeto
+              </h3>
+              <ul class="mt-2.5 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                <li><code class="font-semibold text-blue-600 dark:text-sky-300">server.js</code> — Servidor Express e motor de automação Playwright.</li>
+                <li><code class="font-semibold text-blue-600 dark:text-sky-300">login.js</code> — Script de login assistido para gerar cookies de sessão.</li>
+                <li><code class="font-semibold text-blue-600 dark:text-sky-300">auth.json</code> — Sessão autenticada salva localmente (não versionar).</li>
+                <li><code class="font-semibold text-blue-600 dark:text-sky-300">index.html</code> — Painel web com dashboard, filtros e exportação.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Fluxo de Execução
+              </h3>
+              <ol class="mt-2.5 space-y-2 text-xs text-slate-700 dark:text-slate-300 list-decimal list-inside">
+                <li>O painel envia o <code>@username</code> para <code>GET /api/instagram/:username</code>.</li>
+                <li>O servidor inicia o Chromium carregando <code>auth.json</code>.</li>
+                <li>Os modais de <em>Seguidores</em> e <em>Seguindo</em> são abertos e rolados.</li>
+                <li>As respostas JSON da rede e o DOM são consolidados e exibidos.</li>
+              </ol>
+            </div>
+          </div>
+        `,
+        notes: 'O InstaFilter funciona 100% localmente: o frontend em HTML e Tailwind CSS envia a requisição ao servidor Node.js, que controla o Chromium via Playwright utilizando uma sessão autenticada para coletar e cruzar seguidores e seguindo.'
+      },
+      {
+        shortTitle: '2. Instalação',
+        tag: 'Seção 02 • Configuração',
+        title: 'Instalação e Autenticação (auth.json)',
+        subtitle: 'Utilize uma conta secundária do Instagram para gerar o arquivo de sessão e proteger sua conta principal.',
+        body: `
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                1. Instalar dependências e o navegador Chromium:
+              </p>
+              <div class="relative">
+                <pre class="bg-slate-900 text-sky-300 text-xs p-3.5 rounded-xl overflow-x-auto border border-slate-800"><code>npm install express cors playwright
+npx playwright install chromium</code></pre>
+                <button type="button" data-copy="npm install express cors playwright&#10;npx playwright install chromium" class="copy-btn absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                2. Gerar o arquivo de sessão <code class="text-blue-600 dark:text-sky-400">auth.json</code> com conta secundária:
+              </p>
+              <div class="relative">
+                <pre class="bg-slate-900 text-sky-300 text-xs p-3.5 rounded-xl overflow-x-auto border border-slate-800"><code>npm run login</code></pre>
+                <button type="button" data-copy="npm run login" class="copy-btn absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                3. Iniciar o servidor local e abrir <code>http://localhost:3000</code>:
+              </p>
+              <div class="relative">
+                <pre class="bg-slate-900 text-sky-300 text-xs p-3.5 rounded-xl overflow-x-auto border border-slate-800"><code>npm start</code></pre>
+                <button type="button" data-copy="npm start" class="copy-btn absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
+                  Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+        `,
+        notes: 'Primeiro instalamos Express, CORS, Playwright e o Chromium. Em seguida rodamos npm run login para autenticar uma conta secundária e gravar o auth.json, e por fim iniciamos o servidor com npm start.'
+      },
+      {
+        shortTitle: '3. Busca Auto',
+        tag: 'Seção 03 • Automação',
+        title: 'Busca Automática via Playwright',
+        subtitle: 'Como configurar o limite de coleta, rolagem humanizada e comportamento em perfis verificados.',
+        body: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <p class="font-bold text-slate-900 dark:text-white">1. Informe o @username</p>
+              <p class="text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Digite qualquer perfil público (com ou sem <code>@</code>). Contas privadas não seguidas pela conta secundária retornam aviso de acesso restrito.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <p class="font-bold text-slate-900 dark:text-white">2. Escolha o Limite</p>
+              <p class="text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Selecione entre <strong>50</strong> (rápido), <strong>300</strong> (padrão) ou <strong>Todos disponíveis</strong>. O script usa rolagem híbrida e pausas de 1,8s a 3s.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <p class="font-bold text-slate-900 dark:text-white">3. Backup Automático</p>
+              <p class="text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Com o checkbox ativo, o navegador baixa automaticamente <code>instafilter_usuario_data.json</code> assim que a busca termina.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+            <strong>Contas Verificadas (Selo Azul):</strong> O Instagram limita a listagem completa de seguidores em perfis verificados de grande alcance, mostrando apenas seguidores em comum para visitantes. Em contas públicas comuns, todos os seguidores são coletados.
+          </div>
+        `,
+        notes: 'Na busca automática, basta digitar o arroba e escolher a quantidade desejada. O Playwright simula rolagem real do mouse e baixa o JSON automaticamente ao concluir.'
+      },
+      {
+        shortTitle: '4. Modo Offline',
+        tag: 'Seção 04 • Importação JSON',
+        title: 'Importação Manual de Arquivos JSON',
+        subtitle: 'Analise backups do próprio InstaFilter ou arquivos oficiais exportados pela Central de Contas da Meta.',
+        body: `
+          <ul class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+            <li class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <strong class="text-blue-600 dark:text-sky-400">1. JSON Exportado pelo InstaFilter (<code>instafilter_*.json</code>):</strong>
+              <p class="mt-1 text-slate-600 dark:text-slate-400">
+                Ao carregar no Slot 1, restaura simultaneamente seguidores, seguindo, nomes completos e metadados do perfil sem precisar consultar o Instagram novamente.
+              </p>
+            </li>
+            <li class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <strong class="text-blue-600 dark:text-sky-400">2. Seguidores Oficiais da Meta (<code>followers_1.json</code>):</strong>
+              <p class="mt-1 text-slate-600 dark:text-slate-400">
+                Aceita seleção múltipla de arquivos (ex.: <code>followers_1.json</code> + <code>followers_2.json</code>) obtidos no download oficial dos seus dados do Instagram.
+              </p>
+            </li>
+            <li class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <strong class="text-blue-600 dark:text-sky-400">3. Seguindo Oficial da Meta (<code>following.json</code>):</strong>
+              <p class="mt-1 text-slate-600 dark:text-slate-400">
+                Inserido no Slot 2 (<code>relationships_following</code>) para cruzar mútuos e contas que não seguem de volta.
+              </p>
+            </li>
+          </ul>
+        `,
+        notes: 'Além do Playwright, o sistema opera totalmente offline aceitando tanto o JSON exportado pelo próprio painel quanto os arquivos oficiais followers_1.json e following.json da Meta.'
+      },
+      {
+        shortTitle: '5. Filtros & Gênero',
+        tag: 'Seção 05 • Classificação',
+        title: 'Filtros Dinâmicos e Motor de Gênero',
+        subtitle: 'Classificação léxica em duas camadas com correção manual persistente no navegador.',
+        body: `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-blue-900/60 text-slate-500 dark:text-sky-300">
+                  <th class="py-2.5 pr-4 font-semibold">Camada / Recurso</th>
+                  <th class="py-2.5 font-semibold">Funcionamento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-blue-900/40 text-slate-700 dark:text-slate-300">
+                <tr>
+                  <td class="py-3 pr-4 font-semibold">Prioridade 1: Nome Completo</td>
+                  <td class="py-3">Normaliza acentos, ignora títulos (<em>Dr., Dra., Prof., Oficial, MC, DJ</em>) e identifica o primeiro nome próprio no dicionário.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-semibold">Prioridade 2: @username</td>
+                  <td class="py-3">Separa tokens ou reconhece nomes seguidos de sobrenomes comuns (ex.: <code>lucasoliveira</code> → Masculino).</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-semibold">Ajuste Manual (M / F / ?)</td>
+                  <td class="py-3">Qualquer clique nos botões <code>M</code>, <code>F</code> ou <code>?</code> recalcula os gráficos na hora e salva a preferência no <code>localStorage</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-semibold">Escopo Dinâmico</td>
+                  <td class="py-3">As porcentagens de gênero atualizam conforme o filtro ativo (<em>Todos, Seguindo, Seguidores, Não seguem de volta ou Mútuos</em>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        notes: 'O motor de gênero prioriza o nome completo real coletado e usa o username como fallback. Os gráficos recalculam dinamicamente conforme o filtro de lista selecionado.'
+      },
+      {
+        shortTitle: '6. Exportação',
+        tag: 'Seção 06 • Dados',
+        title: 'Estrutura dos Arquivos Exportados (JSON e CSV)',
+        subtitle: 'Formato padronizado para backups completos em JSON e planilhas filtradas em CSV.',
+        body: `
+          <pre class="bg-slate-900 text-emerald-300 text-xs p-4 rounded-xl overflow-x-auto border border-slate-800"><code>{
+  "exportedAt": "2026-12-07T18:30:00.000Z",
+  "profile": {
+    "username": "perfil_exemplo",
+    "fullName": "Nome Exemplo",
+    "followersCount": 840,
+    "followingCount": 512
+  },
+  "stats": {
+    "followersCollected": 300,
+    "followingCollected": 300,
+    "mutuals": 195,
+    "notFollowingBack": 105
+  },
+  "followers": [
+    { "username": "usuario_1", "fullName": "Mariana Silva", "gender": "F" }
+  ],
+  "following": []
+}</code></pre>
+
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            O botão <strong>Exportar CSV</strong> gera uma planilha separada por ponto e vírgula (<code>;</code>) em <code>UTF-8 BOM</code> contendo apenas os perfis visíveis nos filtros atuais.
+          </p>
+        `,
+        notes: 'O arquivo JSON armazena metadados do perfil, estatísticas e arrays completos de seguidores e seguindo com gênero identificado. Já o CSV exporta exatamente o recorte filtrado na tabela.'
+      },
+      {
+        shortTitle: '7. Solução de Erros',
+        tag: 'Seção 07 • Troubleshooting',
+        title: 'Solução de Problemas e Boas Práticas',
+        subtitle: 'Como resolver falhas comuns de conexão, sessão expirada ou limites da plataforma.',
+        body: `
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <p class="font-bold text-red-600 dark:text-red-400">Erro: "O servidor Node.js não respondeu"</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">
+                Confirme que <code>npm start</code> está em execução no terminal e abra o sistema via <code>http://localhost:3000/index.html</code>.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <p class="font-bold text-amber-600 dark:text-amber-400">Erro: "Sessão expirada" ou verificação de segurança</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">
+                Rode <code>npm run login</code> novamente para confirmar o acesso da conta secundária e atualizar o arquivo <code>auth.json</code>.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
+              <p class="font-bold text-blue-600 dark:text-sky-400">Boas Práticas de Uso</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">
+                Dê intervalos de alguns minutos entre coletas completas (<em>Todos disponíveis</em>) e nunca envie o arquivo <code>auth.json</code> para repositórios públicos.
+              </p>
+            </div>
+          </div>
+        `,
+        notes: 'Para manter a estabilidade, mantenha o servidor ativo em localhost:3000, renove o auth.json com npm run login sempre que necessário e evite buscas completas consecutivas sem intervalo.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. CONTROLE DE NAVEGAÇÃO (TECLADO ESQUERDA / DIREITA + CLIQUES)
+    // =========================================================================
+    let currentSlideIndex = 0;
+
+    const slideContentWrapper = document.getElementById('slideContentWrapper');
+    const slideTag = document.getElementById('slideTag');
+    const slideCounter = document.getElementById('slideCounter');
+    const slideTitle = document.getElementById('slideTitle');
+    const slideSubtitle = document.getElementById('slideSubtitle');
+    const slideBody = document.getElementById('slideBody');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideDots = document.getElementById('slideDots');
+    const chapterTabs = document.getElementById('chapterTabs');
+    const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+    const speakerNotesBox = document.getElementById('speakerNotesBox');
+    const speakerNotesText = document.getElementById('speakerNotesText');
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      currentSlideIndex = index;
+      renderSlide();
+    }
+
+    function bindCopyButtons() {
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = btn.dataset.copy || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const original = btn.textContent;
+            btn.textContent = 'Copiado!';
+            setTimeout(() => {
+              btn.textContent = original;
+            }, 1500);
+          } catch (_) {}
+        });
+      });
+    }
+
+    function renderSlide() {
+      const slide = slides[currentSlideIndex];
+      const total = slides.length;
+
+      // Reinicia animação suave a cada troca
+      slideContentWrapper.classList.remove('slide-animate');
+      void slideContentWrapper.offsetWidth;
+      slideContentWrapper.classList.add('slide-animate');
+
+      slideTag.textContent = slide.tag;
+      slideCounter.textContent = `${currentSlideIndex + 1} / ${total}`;
+      slideTitle.textContent = slide.title;
+      slideSubtitle.textContent = slide.subtitle;
+      slideBody.innerHTML = slide.body;
+      speakerNotesText.textContent = slide.notes;
+
+      const pct = ((currentSlideIndex + 1) / total) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      prevBtn.disabled = currentSlideIndex === 0;
+      nextBtn.disabled = currentSlideIndex === total - 1;
+
+      // Atualiza abas superiores
+      chapterTabs.innerHTML = slides
+        .map((s, idx) => {
+          const active = idx === currentSlideIndex;
+          const cls = active
+            ? 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition'
+            : 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#0c1833] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-blue-900/60 hover:border-blue-400 transition';
+          return `<button type="button" data-slide-idx="${idx}" class="${cls}">${s.shortTitle}</button>`;
+        })
+        .join('');
+
+      // Atualiza bolinhas inferiores
+      slideDots.innerHTML = slides
+        .map((_, idx) => {
+          const active = idx === currentSlideIndex;
+          const cls = active
+            ? 'w-6 h-2.5 rounded-full bg-blue-600 dark:bg-sky-400 transition-all'
+            : 'w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 dark:bg-blue-900 dark:hover:bg-blue-700 transition-all';
+          return `<button type="button" data-slide-idx="${idx}" class="${cls}" title="Ir para página ${idx + 1}"></button>`;
+        })
+        .join('');
+
+      bindCopyButtons();
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+    chapterTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-slide-idx]');
+      if (btn) goToSlide(Number(btn.dataset.slideIdx));
+    });
+
+    slideDots.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-slide-idx]');
+      if (btn) goToSlide(Number(btn.dataset.slideIdx));
+    });
+
+    toggleNotesBtn.addEventListener('click', () => {
+      speakerNotesBox.classList.toggle('hidden');
+    });
+
+    // Navegação pelas setas Esquerda e Direita do teclado
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        goToSlide(currentSlideIndex + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(currentSlideIndex - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slides.length - 1);
+      }
+    });
+
+    renderSlide();
+  </script>
+</body>
+</html>

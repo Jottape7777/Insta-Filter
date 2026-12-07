@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InstaFilter — Análise de Seguidores</title>
+  <title>InstaFilter — Análise Automática de Seguidores</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -18,16 +18,18 @@
     <header class="mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-center gap-2.5 mb-2">
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-400/25">
-            100% Local • Dados Salvos
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-blue-500/15 dark:text-sky-300 dark:border-blue-400/25">
+            Playwright Ativo • 100% Local
           </span>
-          <span class="text-xs text-slate-500 dark:text-blue-300/60">Sem Login • Exportação CSV</span>
+          <a href="manual.html" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-medium">
+            Abrir Manual (Slides)
+          </a>
         </div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Analisador de Conexões do Instagram
         </h1>
         <p class="text-sm text-slate-600 dark:text-slate-300/80 mt-1">
-          Adicione os arquivos de <strong>Seguidores</strong> e <strong>Seguindo</strong> separadamente ou de uma vez. Tudo fica salvo no navegador.
+          Pesquise qualquer perfil público automaticamente via Playwright com exportação automática em JSON.
         </p>
       </div>
 
@@ -43,9 +45,106 @@
       </button>
     </header>
 
-    <!-- Área de Upload Dupla (Seguidores e Seguindo independentes) -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Slot 1: Seguidores -->
+    <!-- Seção Principal: Busca Automática via Playwright -->
+    <section class="bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
+            Automação Playwright
+          </span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+            Pesquisar Perfil por @username
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          id="toggleJsonModeBtn"
+          class="text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-sky-400 underline transition"
+        >
+          Ou importar arquivos JSON manualmente
+        </button>
+      </div>
+
+      <form id="playwrightSearchForm" class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 font-semibold text-sm">@</span>
+          <input
+            type="text"
+            id="targetUsernameInput"
+            placeholder="Digite o usuário do Instagram (ex: seu_amigo)"
+            required
+            class="w-full bg-slate-50 dark:bg-[#060d1f] border border-slate-300 dark:border-blue-800/80 focus:border-blue-500 dark:focus:border-sky-400 rounded-xl pl-8 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none transition"
+          />
+        </div>
+
+        <select
+          id="scrapeLimitSelect"
+          class="bg-slate-50 dark:bg-[#060d1f] border border-slate-300 dark:border-blue-800/80 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 outline-none transition"
+          title="Quantidade máxima coletada por lista (Seguidores e Seguindo)"
+        >
+          <option value="50">Até 50 por lista (Rápido)</option>
+          <option value="150">Até 150 por lista</option>
+          <option value="300" selected>Até 300 por lista (Padrão)</option>
+          <option value="600">Até 600 por lista</option>
+          <option value="1000">Até 1000 por lista</option>
+          <option value="0">Todos disponíveis (Completo)</option>
+        </select>
+
+        <button
+          type="submit"
+          id="analyzeProfileBtn"
+          class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:pointer-events-none text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2 shrink-0"
+        >
+          <span id="analyzeBtnText">Analisar Perfil</span>
+        </button>
+      </form>
+
+      <!-- Opção de Download Automático do JSON -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-300 select-none">
+          <input
+            type="checkbox"
+            id="autoDownloadJsonCheck"
+            checked
+            class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>Baixar arquivo <code>.json</code> automaticamente ao concluir a busca</span>
+        </label>
+      </div>
+
+      <!-- Status de Carregamento do Playwright -->
+      <div id="loadingBanner" class="hidden p-3.5 rounded-xl bg-blue-600/10 border border-blue-600/20 dark:bg-blue-500/10 dark:border-blue-400/25 flex items-center gap-3 text-xs text-blue-800 dark:text-sky-200">
+        <svg class="animate-spin h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <div>
+          <p class="font-semibold" id="loadingTitle">Coletando dados via Playwright...</p>
+          <p class="text-slate-600 dark:text-slate-300/80 mt-0.5">
+            O Chromium está navegando com pausas humanizadas para evitar bloqueios. Aguarde a conclusão.
+          </p>
+        </div>
+      </div>
+
+      <!-- Alerta de Erro da API -->
+      <div id="errorBanner" class="hidden p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-700 dark:text-red-300">
+        <p class="font-bold" id="errorTitle">Erro na busca</p>
+        <p class="mt-0.5" id="errorMessage"></p>
+      </div>
+
+      <!-- Aviso quando o Instagram restringe seguidores em contas verificadas -->
+      <div id="restrictedBanner" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200">
+        <p class="font-bold">⚠️ Lista de seguidores limitada pelo próprio Instagram</p>
+        <p class="mt-0.5">
+          Este perfil possui selo de verificação ou restrição de privacidade onde o Instagram exibe apenas seguidores em comum para visitantes. Em perfis públicos comuns, todos os seguidores são listados normalmente.
+        </p>
+      </div>
+    </section>
+
+    <!-- Área de Upload Manual JSON (Oculta por padrão, expansível) -->
+    <section id="manualJsonSection" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Slot 1: Seguidores ou JSON Completo -->
       <div
         id="followersDropzone"
         class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-white dark:border-blue-800/70 dark:hover:border-blue-400 dark:bg-[#0c1833]/80 rounded-xl p-5 transition cursor-pointer flex flex-col justify-between shadow-sm"
@@ -54,27 +153,27 @@
         <div>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              1. Seguidores
+              JSON 1. Seguidores (ou JSON Exportado)
             </span>
             <span id="followersBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-blue-950 dark:text-blue-300/70">
               Pendente
             </span>
           </div>
           <p class="text-sm font-medium text-slate-800 dark:text-slate-100">
-            Arquivo(s) <code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-blue-950/90 text-blue-700 dark:text-blue-300">followers_1.json</code>
+            Arquivo <code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-blue-950/90 text-blue-700 dark:text-blue-300">followers_1.json</code> ou <code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-blue-950/90 text-blue-700 dark:text-blue-300">instafilter_*.json</code>
           </p>
           <p id="followersFileInfo" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Arraste ou clique para selecionar quem te segue.
+            Arraste ou clique para selecionar o arquivo JSON.
           </p>
         </div>
 
-        <div class="mt-4 flex items-center gap-2">
+        <div class="mt-4">
           <button
             type="button"
             id="selectFollowersBtn"
             class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg transition"
           >
-            Selecionar Seguidores
+            Selecionar Arquivo JSON
           </button>
         </div>
       </div>
@@ -88,7 +187,7 @@
         <div>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              2. Seguindo
+              JSON 2. Seguindo (Meta Oficial)
             </span>
             <span id="followingBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-blue-950 dark:text-blue-300/70">
               Pendente
@@ -102,7 +201,7 @@
           </p>
         </div>
 
-        <div class="mt-4 flex items-center gap-2">
+        <div class="mt-4">
           <button
             type="button"
             id="selectFollowingBtn"
@@ -117,32 +216,65 @@
     <!-- Barra de Status / Limpar Dados Salvos -->
     <div id="storageBar" class="hidden mt-3 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <span id="storageStatusText" class="text-slate-600 dark:text-blue-200/80">
-        Dados carregados da memória do navegador.
+        Dados salvos na memória do navegador.
       </span>
       <button
         type="button"
         id="clearAllDataBtn"
         class="text-red-600 dark:text-red-400 hover:underline font-medium"
       >
-        Limpar arquivos salvos
+        Limpar dados salvos
       </button>
     </div>
 
     <!-- Painel Principal -->
     <main id="dashboard" class="hidden mt-8 space-y-8">
+
+      <!-- Card do Perfil Analisado -->
+      <section id="profileHeaderCard" class="hidden bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="profileAvatarInitial" class="w-12 h-12 rounded-full bg-blue-600/15 text-blue-600 dark:bg-sky-500/20 dark:text-sky-300 border border-blue-500/30 flex items-center justify-center font-bold text-lg shrink-0">
+            @
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <a id="profileLink" href="#" target="_blank" rel="noopener noreferrer" class="text-base font-bold text-blue-600 dark:text-sky-400 hover:underline">
+                @usuario
+              </a>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium">
+                Perfil Analisado
+              </span>
+            </div>
+            <p id="profileFullName" class="text-sm text-slate-600 dark:text-slate-300">
+              Nome Completo
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-6 text-sm border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200 dark:border-blue-900/60">
+          <div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total no Perfil (Seguidores)</p>
+            <p id="profileOfficialFollowers" class="font-bold text-slate-900 dark:text-white text-base">—</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total no Perfil (Seguindo)</p>
+            <p id="profileOfficialFollowing" class="font-bold text-slate-900 dark:text-white text-base">—</p>
+          </div>
+        </div>
+      </section>
       
-      <!-- Cards de Conexões -->
+      <!-- Cards de Conexões Coletadas -->
       <section class="space-y-3">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-blue-300/60">
-          Resumo de Conexões
+          Resumo da Amostra Coletada
         </h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-xl p-4 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Seguidores</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Seguidores Coletados</p>
             <p id="statFollowers" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
           </div>
           <div class="bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-xl p-4 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Seguindo</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Seguindo Coletados</p>
             <p id="statFollowing" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
           </div>
           <div class="bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-xl p-4 shadow-sm">
@@ -231,7 +363,7 @@
               <span id="pctUndefined" class="text-sm font-bold text-slate-600 dark:text-slate-300">0%</span>
             </div>
             <p id="statUndefined" class="text-2xl font-bold text-slate-700 dark:text-slate-200 mt-1">0</p>
-            <p class="text-[11px] text-slate-400 dark:text-slate-400/80 mt-1">
+            <p id="subUndefined" class="text-[11px] text-slate-400 dark:text-slate-400/80 mt-1">
               Apelidos, lojas ou páginas
             </p>
           </button>
@@ -250,12 +382,12 @@
         <!-- Controles Superiores -->
         <div class="p-4 border-b border-slate-200 dark:border-blue-900/60 space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <!-- Busca por @ -->
+            <!-- Busca por @ ou Nome Completo -->
             <div class="relative flex-1 max-w-sm">
               <input
                 type="text"
                 id="searchInput"
-                placeholder="Buscar por @username..."
+                placeholder="Filtrar por @username ou nome..."
                 class="w-full bg-slate-50 dark:bg-[#060d1f] border border-slate-300 dark:border-blue-800/80 focus:border-blue-500 dark:focus:border-blue-400 rounded-lg pl-3 pr-8 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none transition"
               />
               <button
@@ -268,18 +400,27 @@
               </button>
             </div>
 
-            <!-- Ordenação, Contador e Botão CSV -->
-            <div class="flex flex-wrap items-center gap-3">
+            <!-- Ordenação, Contador e Botões JSON / CSV -->
+            <div class="flex flex-wrap items-center gap-2.5">
               <select
                 id="sortSelect"
                 class="bg-slate-50 dark:bg-[#060d1f] border border-slate-300 dark:border-blue-800/80 focus:border-blue-500 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 outline-none transition"
                 title="Ordenar resultados"
               >
-                <option value="RECENT">Mais recentes</option>
+                <option value="RECENT">Mais recentes / Ordem coleta</option>
                 <option value="OLDEST">Mais antigos</option>
                 <option value="ALPHA_ASC">Ordem alfabética (A–Z)</option>
                 <option value="ALPHA_DESC">Ordem alfabética (Z–A)</option>
               </select>
+
+              <button
+                type="button"
+                id="exportJsonBtn"
+                class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg transition flex items-center gap-1.5"
+                title="Baixar arquivo JSON completo com seguidores, seguindo e gêneros"
+              >
+                <span>Exportar JSON</span>
+              </button>
 
               <button
                 type="button"
@@ -304,10 +445,10 @@
                 Todos
               </button>
               <button type="button" data-conn="FOLLOWING" class="conn-btn px-2.5 py-1 rounded-md text-xs font-medium transition">
-                Quem eu sigo
+                Seguindo
               </button>
               <button type="button" data-conn="FOLLOWERS" class="conn-btn px-2.5 py-1 rounded-md text-xs font-medium transition">
-                Meus seguidores
+                Seguidores
               </button>
               <button type="button" data-conn="NOT_FOLLOWING_BACK" class="conn-btn px-2.5 py-1 rounded-md text-xs font-medium transition">
                 Não seguem de volta
@@ -338,9 +479,9 @@
 
         <!-- Cabeçalho da Tabela -->
         <div class="grid grid-cols-12 px-4 py-2.5 bg-slate-50 dark:bg-[#081126] border-b border-slate-200 dark:border-blue-900/60 text-xs font-semibold text-slate-500 dark:text-blue-200/70">
-          <div class="col-span-4 sm:col-span-5">Perfil</div>
+          <div class="col-span-5 sm:col-span-5">Perfil / Nome</div>
           <div class="col-span-3 sm:col-span-3">Conexão</div>
-          <div class="col-span-2 sm:col-span-2">Data</div>
+          <div class="col-span-1 sm:col-span-2">Data</div>
           <div class="col-span-3 sm:col-span-2 text-right">Gênero</div>
         </div>
 
@@ -368,19 +509,23 @@
 
   <script>
     // =========================================================================
-    // 1. CHAVES DE ARMAZENAMENTO E GERENCIAMENTO DE TEMA (CLARO / AZUL ESCURO)
+    // 1. CHAVES DE ARMAZENAMENTO, API BASE E TEMA (CLARO / AZUL ESCURO)
     // =========================================================================
+    const API_BASE = window.location.port === '3000' ? '' : 'http://localhost:3000';
+
     const STORAGE_KEYS = {
       OVERRIDES: 'instafilter_gender_overrides_v1',
       FOLLOWERS: 'instafilter_followers_data_v1',
       FOLLOWING: 'instafilter_following_data_v1',
+      PROFILE_META: 'instafilter_profile_meta_v1',
+      AUTO_JSON: 'instafilter_auto_download_json_v1',
       THEME: 'instafilter_theme_v1'
     };
 
     const CONNECTION_LABELS = {
-      ALL: 'Toda a rede',
-      FOLLOWING: 'Quem eu sigo',
-      FOLLOWERS: 'Meus seguidores',
+      ALL: 'Toda a amostra',
+      FOLLOWING: 'Seguindo',
+      FOLLOWERS: 'Seguidores',
       NOT_FOLLOWING_BACK: 'Não seguem de volta',
       MUTUALS: 'Mútuos'
     };
@@ -405,8 +550,7 @@
       } catch (e) {}
     }
 
-    const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
-    applyTheme(savedTheme);
+    applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
 
     themeToggleBtn.addEventListener('click', () => {
       const isDark = htmlEl.classList.contains('dark');
@@ -422,7 +566,6 @@
         if (!raw) return fallback;
         return JSON.parse(raw);
       } catch (err) {
-        console.warn('Erro ao ler localStorage:', key, err);
         return fallback;
       }
     }
@@ -448,9 +591,10 @@
     let genderOverrides = readStorageJson(STORAGE_KEYS.OVERRIDES, {});
     let savedFollowersStore = readStorageJson(STORAGE_KEYS.FOLLOWERS, { entries: [], fileNames: [] });
     let savedFollowingStore = readStorageJson(STORAGE_KEYS.FOLLOWING, { entries: [], fileNames: [] });
+    let savedProfileMeta = readStorageJson(STORAGE_KEYS.PROFILE_META, null);
 
     // =========================================================================
-    // 3. BASE DE NOMES BRASILEIROS E SOBRENOMES COMUNS (MOTOR DE GÊNERO)
+    // 3. MOTOR DE CLASSIFICAÇÃO DE GÊNERO (PRIORIDADE: FULL NAME -> USERNAME)
     // =========================================================================
     const MALE_NAMES_RAW = `
       adriano alan alberto alessandro alex alexandre alfredo alisson alvaro amauri anderson andre
@@ -517,8 +661,33 @@
     const SORTED_NAMES = Array.from(NAMES_MAP.keys()).sort((a, b) => b.length - a.length);
 
     const IGNORED_PREFIXES = new Set([
-      'dr', 'dra', 'prof', 'profa', 'eu', 'sou', 'oficial', 'the', 'its', 'real', 'sr', 'sra'
+      'dr', 'dra', 'prof', 'profa', 'eu', 'sou', 'oficial', 'the', 'its', 'real', 'sr', 'sra', 'mc', 'dj'
     ]);
+
+    function inferGenderFromFullName(fullName) {
+      if (!fullName) return 'INDEFINIDO';
+
+      const normalized = fullName
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      const tokens = normalized
+        .split(/[^a-z]+/)
+        .filter(t => t.length >= 2 && !IGNORED_PREFIXES.has(t));
+
+      if (tokens.length === 0) return 'INDEFINIDO';
+
+      if (NAMES_MAP.has(tokens[0])) {
+        return NAMES_MAP.get(tokens[0]);
+      }
+
+      if (tokens.length > 1 && NAMES_MAP.has(tokens[1])) {
+        return NAMES_MAP.get(tokens[1]);
+      }
+
+      return 'INDEFINIDO';
+    }
 
     function inferGenderFromUsername(username) {
       const normalized = username
@@ -562,6 +731,12 @@
       return 'INDEFINIDO';
     }
 
+    function detectUserGender(username, fullName) {
+      const byFullName = inferGenderFromFullName(fullName);
+      if (byFullName !== 'INDEFINIDO') return byFullName;
+      return inferGenderFromUsername(username);
+    }
+
     // =========================================================================
     // 4. ESTADO DA APLICAÇÃO E ELEMENTOS DOM
     // =========================================================================
@@ -572,7 +747,32 @@
     let searchQuery = '';
     let visibleLimit = 100;
 
-    // Upload DOM
+    // Playwright Search DOM
+    const playwrightSearchForm = document.getElementById('playwrightSearchForm');
+    const targetUsernameInput = document.getElementById('targetUsernameInput');
+    const scrapeLimitSelect = document.getElementById('scrapeLimitSelect');
+    const autoDownloadJsonCheck = document.getElementById('autoDownloadJsonCheck');
+    const analyzeProfileBtn = document.getElementById('analyzeProfileBtn');
+    const analyzeBtnText = document.getElementById('analyzeBtnText');
+    const loadingBanner = document.getElementById('loadingBanner');
+    const loadingTitle = document.getElementById('loadingTitle');
+    const errorBanner = document.getElementById('errorBanner');
+    const errorTitle = document.getElementById('errorTitle');
+    const errorMessage = document.getElementById('errorMessage');
+    const restrictedBanner = document.getElementById('restrictedBanner');
+
+    // Persiste preferência do checkbox de download automático
+    const savedAutoJson = localStorage.getItem(STORAGE_KEYS.AUTO_JSON);
+    if (savedAutoJson !== null) {
+      autoDownloadJsonCheck.checked = savedAutoJson === 'true';
+    }
+    autoDownloadJsonCheck.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEYS.AUTO_JSON, String(autoDownloadJsonCheck.checked));
+    });
+
+    // Manual JSON Toggle & Dropzones
+    const toggleJsonModeBtn = document.getElementById('toggleJsonModeBtn');
+    const manualJsonSection = document.getElementById('manualJsonSection');
     const followersDropzone = document.getElementById('followersDropzone');
     const followersInput = document.getElementById('followersInput');
     const selectFollowersBtn = document.getElementById('selectFollowersBtn');
@@ -589,12 +789,21 @@
     const storageStatusText = document.getElementById('storageStatusText');
     const clearAllDataBtn = document.getElementById('clearAllDataBtn');
 
+    // Profile Summary DOM
+    const profileHeaderCard = document.getElementById('profileHeaderCard');
+    const profileAvatarInitial = document.getElementById('profileAvatarInitial');
+    const profileLink = document.getElementById('profileLink');
+    const profileFullName = document.getElementById('profileFullName');
+    const profileOfficialFollowers = document.getElementById('profileOfficialFollowers');
+    const profileOfficialFollowing = document.getElementById('profileOfficialFollowing');
+
     // Dashboard DOM
     const dashboard = document.getElementById('dashboard');
     const genderScopeBadge = document.getElementById('genderScopeBadge');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const sortSelect = document.getElementById('sortSelect');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
     const exportCsvBtn = document.getElementById('exportCsvBtn');
     const usersTableBody = document.getElementById('usersTableBody');
     const emptyState = document.getElementById('emptyState');
@@ -606,8 +815,154 @@
     const clearOverridesBtn = document.getElementById('clearOverridesBtn');
 
     // =========================================================================
-    // 5. UPLOAD INDEPENDENTE (SEGUIDORES & SEGUINDO) + PERSISTÊNCIA
+    // 5. DOWNLOAD AUTOMÁTICO E MANUAL DE JSON
     // =========================================================================
+    function downloadDatasetAsJson() {
+      if (networkUsers.length === 0) return;
+
+      const followersList = networkUsers
+        .filter(u => u.isFollower)
+        .map(u => ({
+          username: u.username,
+          fullName: u.fullName || '',
+          gender: u.gender,
+          profileUrl: u.profileUrl,
+          timestamp: u.followerTimestamp || 0
+        }));
+
+      const followingList = networkUsers
+        .filter(u => u.isFollowing)
+        .map(u => ({
+          username: u.username,
+          fullName: u.fullName || '',
+          gender: u.gender,
+          profileUrl: u.profileUrl,
+          timestamp: u.followingTimestamp || 0
+        }));
+
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        profile: savedProfileMeta || { username: 'exportado_manual' },
+        stats: {
+          followersCollected: followersList.length,
+          followingCollected: followingList.length,
+          mutuals: networkUsers.filter(u => u.isFollower && u.isFollowing).length,
+          notFollowingBack: networkUsers.filter(u => u.isFollowing && !u.isFollower).length
+        },
+        followers: followersList,
+        following: followingList
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const prefix = savedProfileMeta?.username ? savedProfileMeta.username : 'rede';
+      const today = new Date().toISOString().slice(0, 10);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `instafilter_${prefix}_${today}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    exportJsonBtn.addEventListener('click', downloadDatasetAsJson);
+
+    // =========================================================================
+    // 6. CHAMADA À API DO PLAYWRIGHT
+    // =========================================================================
+    playwrightSearchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const target = targetUsernameInput.value.trim().replace(/^@/, '');
+      if (!target) return;
+
+      const limit = scrapeLimitSelect.value;
+
+      errorBanner.classList.add('hidden');
+      restrictedBanner.classList.add('hidden');
+      loadingTitle.textContent = `Coletando seguidores e seguindo de @${target}...`;
+      loadingBanner.classList.remove('hidden');
+      analyzeProfileBtn.disabled = true;
+      targetUsernameInput.disabled = true;
+      analyzeBtnText.textContent = 'Buscando...';
+
+      try {
+        const response = await fetch(`${API_BASE}/api/instagram/${encodeURIComponent(target)}?limit=${limit}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Erro desconhecido ao consultar o servidor.');
+        }
+
+        if ((data.followers || []).length === 0 && (data.following || []).length === 0) {
+          throw new Error(
+            `Nenhum seguidor ou seguindo foi retornado para @${target}. Verifique o terminal do servidor ou se a sessão expirou.`
+          );
+        }
+
+        const followersNormalized = (data.followers || []).map(u => ({
+          username: u.username,
+          fullName: u.fullName || '',
+          timestamp: 0
+        }));
+
+        const followingNormalized = (data.following || []).map(u => ({
+          username: u.username,
+          fullName: u.fullName || '',
+          timestamp: 0
+        }));
+
+        savedFollowersStore = {
+          entries: deduplicateEntries(followersNormalized),
+          fileNames: [`Playwright (@${data.profile.username})`]
+        };
+
+        savedFollowingStore = {
+          entries: deduplicateEntries(followingNormalized),
+          fileNames: [`Playwright (@${data.profile.username})`]
+        };
+
+        savedProfileMeta = data.profile;
+
+        writeStorageJson(STORAGE_KEYS.FOLLOWERS, savedFollowersStore);
+        writeStorageJson(STORAGE_KEYS.FOLLOWING, savedFollowingStore);
+        writeStorageJson(STORAGE_KEYS.PROFILE_META, savedProfileMeta);
+
+        refreshAllFromStores();
+
+        if (data.restrictedFollowers) {
+          restrictedBanner.classList.remove('hidden');
+        }
+
+        // Baixa o arquivo JSON automaticamente se a opção estiver marcada
+        if (autoDownloadJsonCheck.checked && networkUsers.length > 0) {
+          downloadDatasetAsJson();
+        }
+      } catch (err) {
+        errorTitle.textContent = 'Não foi possível concluir a busca';
+        if (err.message === 'Failed to fetch') {
+          errorMessage.textContent = 'O servidor Node.js não respondeu. Verifique se você rodou "npm start" no terminal e acesse via http://localhost:3000.';
+        } else {
+          errorMessage.textContent = err.message;
+        }
+        errorBanner.classList.remove('hidden');
+      } finally {
+        loadingBanner.classList.add('hidden');
+        analyzeProfileBtn.disabled = false;
+        targetUsernameInput.disabled = false;
+        analyzeBtnText.textContent = 'Analisar Perfil';
+      }
+    });
+
+    // =========================================================================
+    // 7. UPLOAD MANUAL DE ARQUIVOS JSON (SUPORTA META OFICIAL E JSON EXPORTADO)
+    // =========================================================================
+    toggleJsonModeBtn.addEventListener('click', () => {
+      manualJsonSection.classList.toggle('hidden');
+    });
+
     function setupDropzone(dropzoneEl, inputEl, btnEl) {
       btnEl.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -635,7 +990,7 @@
     setupDropzone(followersDropzone, followersInput, selectFollowersBtn);
     setupDropzone(followingDropzone, followingInput, selectFollowingBtn);
 
-    function extractEntries(rawList) {
+    function extractEntriesFromMetaJson(rawList) {
       return rawList
         .map((item) => {
           const data = item.string_list_data?.[0];
@@ -644,6 +999,7 @@
 
           return {
             username,
+            fullName: '',
             timestamp: Number(data?.timestamp) || 0
           };
         })
@@ -656,6 +1012,8 @@
         const key = item.username.toLowerCase();
         if (!map.has(key)) {
           map.set(key, item);
+        } else if (!map.get(key).fullName && item.fullName) {
+          map.get(key).fullName = item.fullName;
         }
       }
       return Array.from(map.values());
@@ -668,18 +1026,48 @@
       const newFollowerFileNames = [];
       const newFollowing = [];
       const newFollowingFileNames = [];
+      let importedProfileMeta = null;
 
       for (const file of files) {
         try {
           const text = await file.text();
           const json = JSON.parse(text);
 
-          if (Array.isArray(json)) {
-            const entries = extractEntries(json);
+          // Formato 1: JSON gerado pelo próprio InstaFilter ({ profile, followers, following })
+          if (json && typeof json === 'object' && (Array.isArray(json.followers) || Array.isArray(json.following))) {
+            if (Array.isArray(json.followers)) {
+              newFollowers.push(
+                ...json.followers.map(u => ({
+                  username: u.username,
+                  fullName: u.fullName || '',
+                  timestamp: Number(u.timestamp) || 0
+                }))
+              );
+              newFollowerFileNames.push(file.name);
+            }
+            if (Array.isArray(json.following)) {
+              newFollowing.push(
+                ...json.following.map(u => ({
+                  username: u.username,
+                  fullName: u.fullName || '',
+                  timestamp: Number(u.timestamp) || 0
+                }))
+              );
+              newFollowingFileNames.push(file.name);
+            }
+            if (json.profile && json.profile.username) {
+              importedProfileMeta = json.profile;
+            }
+          }
+          // Formato 2: followers_1.json oficial da Meta
+          else if (Array.isArray(json)) {
+            const entries = extractEntriesFromMetaJson(json);
             newFollowers.push(...entries);
             newFollowerFileNames.push(file.name);
-          } else if (Array.isArray(json.relationships_following)) {
-            const entries = extractEntries(json.relationships_following);
+          }
+          // Formato 3: following.json oficial da Meta
+          else if (Array.isArray(json.relationships_following)) {
+            const entries = extractEntriesFromMetaJson(json.relationships_following);
             newFollowing.push(...entries);
             newFollowingFileNames.push(file.name);
           }
@@ -704,6 +1092,15 @@
         writeStorageJson(STORAGE_KEYS.FOLLOWING, savedFollowingStore);
       }
 
+      if (importedProfileMeta) {
+        savedProfileMeta = importedProfileMeta;
+        writeStorageJson(STORAGE_KEYS.PROFILE_META, savedProfileMeta);
+      } else if (newFollowers.length > 0 || newFollowing.length > 0) {
+        savedProfileMeta = null;
+        localStorage.removeItem(STORAGE_KEYS.PROFILE_META);
+      }
+
+      restrictedBanner.classList.add('hidden');
       refreshAllFromStores();
     }
 
@@ -714,19 +1111,19 @@
       if (fCount > 0) {
         followersBadge.textContent = `✅ ${fCount} carregados`;
         followersBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
-        followersFileInfo.textContent = `Arquivo(s): ${savedFollowersStore.fileNames.join(', ')}`;
-        selectFollowersBtn.textContent = 'Atualizar Seguidores';
+        followersFileInfo.textContent = `Origem: ${savedFollowersStore.fileNames.join(', ')}`;
+        selectFollowersBtn.textContent = 'Atualizar Arquivo';
       } else {
         followersBadge.textContent = 'Pendente';
         followersBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-blue-950 dark:text-blue-300/70';
-        followersFileInfo.textContent = 'Arraste ou clique para selecionar quem te segue.';
-        selectFollowersBtn.textContent = 'Selecionar Seguidores';
+        followersFileInfo.textContent = 'Arraste ou clique para selecionar o arquivo JSON.';
+        selectFollowersBtn.textContent = 'Selecionar Arquivo JSON';
       }
 
       if (gCount > 0) {
         followingBadge.textContent = `✅ ${gCount} carregados`;
         followingBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
-        followingFileInfo.textContent = `Arquivo(s): ${savedFollowingStore.fileNames.join(', ')}`;
+        followingFileInfo.textContent = `Origem: ${savedFollowingStore.fileNames.join(', ')}`;
         selectFollowingBtn.textContent = 'Atualizar Seguindo';
       } else {
         followingBadge.textContent = 'Pendente';
@@ -737,28 +1134,48 @@
 
       if (fCount > 0 || gCount > 0) {
         storageBar.classList.remove('hidden');
-        if (fCount > 0 && gCount > 0) {
-          storageStatusText.textContent = 'Seguidores e Seguindo salvos no navegador. O cruzamento completo está ativo.';
-        } else if (fCount > 0) {
-          storageStatusText.textContent = 'Seguidores salvos! Adicione também o following.json para cruzar quem segue de volta.';
-        } else {
-          storageStatusText.textContent = 'Seguindo salvo! Adicione também o followers_1.json para cruzar quem segue de volta.';
-        }
+        storageStatusText.textContent = savedProfileMeta
+          ? `Exibindo análise salva de @${savedProfileMeta.username} (${fCount} seguidores / ${gCount} seguindo coletados).`
+          : 'Dados carregados da memória do navegador.';
       } else {
         storageBar.classList.add('hidden');
       }
     }
 
-    function resolveInitialGender(username) {
+    function updateProfileMetaCard() {
+      if (!savedProfileMeta || !savedProfileMeta.username || savedProfileMeta.username === 'exportado_manual') {
+        profileHeaderCard.classList.add('hidden');
+        return;
+      }
+
+      const uname = savedProfileMeta.username;
+      profileAvatarInitial.textContent = uname.charAt(0).toUpperCase();
+      profileLink.textContent = `@${uname}`;
+      profileLink.href = `https://www.instagram.com/${encodeURIComponent(uname)}/`;
+      profileFullName.textContent = savedProfileMeta.fullName || 'Perfil público do Instagram';
+
+      const formatCount = (val) => {
+        if (val === null || val === undefined) return '—';
+        if (typeof val === 'number') return val.toLocaleString('pt-BR');
+        return String(val);
+      };
+
+      profileOfficialFollowers.textContent = formatCount(savedProfileMeta.followersCount);
+      profileOfficialFollowing.textContent = formatCount(savedProfileMeta.followingCount);
+      profileHeaderCard.classList.remove('hidden');
+    }
+
+    function resolveInitialGender(username, fullName) {
       const key = username.toLowerCase();
       if (Object.prototype.hasOwnProperty.call(genderOverrides, key)) {
         return { gender: genderOverrides[key], isManual: true };
       }
-      return { gender: inferGenderFromUsername(username), isManual: false };
+      return { gender: detectUserGender(username, fullName), isManual: false };
     }
 
     function refreshAllFromStores() {
       updateUploadCardsUI();
+      updateProfileMetaCard();
 
       const followers = savedFollowersStore.entries || [];
       const following = savedFollowingStore.entries || [];
@@ -774,12 +1191,13 @@
 
       for (const f of followers) {
         const key = f.username.toLowerCase();
-        const { gender, isManual } = resolveInitialGender(f.username);
+        const { gender, isManual } = resolveInitialGender(f.username, f.fullName);
 
         usersMap.set(key, {
           username: f.username,
-          profileUrl: `https://www.instagram.com/${encodeURIComponent(f.username)}`,
-          followerTimestamp: f.timestamp,
+          fullName: f.fullName || '',
+          profileUrl: `https://www.instagram.com/${encodeURIComponent(f.username)}/`,
+          followerTimestamp: f.timestamp || 0,
           followingTimestamp: 0,
           isFollower: true,
           isFollowing: false,
@@ -793,14 +1211,21 @@
         const existing = usersMap.get(key);
         if (existing) {
           existing.isFollowing = true;
-          existing.followingTimestamp = f.timestamp;
+          existing.followingTimestamp = f.timestamp || 0;
+          if (!existing.fullName && f.fullName) {
+            existing.fullName = f.fullName;
+            if (!existing.isManual) {
+              existing.gender = detectUserGender(existing.username, existing.fullName);
+            }
+          }
         } else {
-          const { gender, isManual } = resolveInitialGender(f.username);
+          const { gender, isManual } = resolveInitialGender(f.username, f.fullName);
           usersMap.set(key, {
             username: f.username,
-            profileUrl: `https://www.instagram.com/${encodeURIComponent(f.username)}`,
+            fullName: f.fullName || '',
+            profileUrl: `https://www.instagram.com/${encodeURIComponent(f.username)}/`,
             followerTimestamp: 0,
-            followingTimestamp: f.timestamp,
+            followingTimestamp: f.timestamp || 0,
             isFollower: false,
             isFollowing: true,
             gender,
@@ -822,7 +1247,7 @@
     }
 
     // =========================================================================
-    // 6. HELPERS DE DATA, ESTATÍSTICAS DINÂMICAS E FILTRAGEM
+    // 8. HELPERS DE DATA, ESTATÍSTICAS DINÂMICAS E FILTRAGEM
     // =========================================================================
     function getRelevantTimestamp(user) {
       if (currentConnectionFilter === 'FOLLOWING' || currentConnectionFilter === 'NOT_FOLLOWING_BACK') {
@@ -835,7 +1260,7 @@
     }
 
     function formatTimestamp(ts) {
-      if (!ts) return '—';
+      if (!ts) return 'Via API';
       const date = new Date(ts * 1000);
       return date.toLocaleDateString('pt-BR', {
         day: '2-digit',
@@ -866,7 +1291,6 @@
       document.getElementById('statNotFollowingBack').textContent = notFollowingBack;
     }
 
-    // Filtra apenas pelo escopo de conexão + busca (mantendo M/F/Indefinido comparáveis entre si)
     function getScopedUsersForStats() {
       return networkUsers.filter(u => {
         if (currentConnectionFilter === 'FOLLOWING' && !u.isFollowing) return false;
@@ -874,7 +1298,12 @@
         if (currentConnectionFilter === 'NOT_FOLLOWING_BACK' && !(u.isFollowing && !u.isFollower)) return false;
         if (currentConnectionFilter === 'MUTUALS' && !(u.isFollower && u.isFollowing)) return false;
 
-        if (searchQuery && !u.username.toLowerCase().includes(searchQuery)) return false;
+        if (searchQuery) {
+          const matchUser = u.username.toLowerCase().includes(searchQuery);
+          const matchName = (u.fullName || '').toLowerCase().includes(searchQuery);
+          if (!matchUser && !matchName) return false;
+        }
+
         return true;
       });
     }
@@ -896,8 +1325,8 @@
       const maleIdentifiedPct = identifiedTotal ? ((maleCount / identifiedTotal) * 100).toFixed(1) : '0.0';
       const femaleIdentifiedPct = identifiedTotal ? ((femaleCount / identifiedTotal) * 100).toFixed(1) : '0.0';
 
-      const scopeLabel = CONNECTION_LABELS[currentConnectionFilter] || 'Toda a rede';
-      const searchSuffix = searchQuery ? ` • busca "@${searchQuery}"` : '';
+      const scopeLabel = CONNECTION_LABELS[currentConnectionFilter] || 'Toda a amostra';
+      const searchSuffix = searchQuery ? ` • filtro "${searchQuery}"` : '';
       genderScopeBadge.textContent = `Escopo: ${scopeLabel}${searchSuffix} (${total} perfis)`;
 
       document.getElementById('statMale').textContent = maleCount;
@@ -962,17 +1391,22 @@
 
       usersTableBody.innerHTML = slice.map(u => {
         const safeUsername = escapeHtml(u.username);
+        const safeFullName = u.fullName ? escapeHtml(u.fullName) : '';
 
         const relationBadge = u.isFollower && u.isFollowing
           ? '<span class="inline-block text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Mútuo</span>'
           : u.isFollowing
-            ? '<span class="inline-block text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Você segue</span>'
-            : '<span class="inline-block text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">Te segue</span>';
+            ? '<span class="inline-block text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Seguindo</span>'
+            : '<span class="inline-block text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">Seguidor</span>';
 
         const formattedDate = formatTimestamp(getRelevantTimestamp(u));
 
         const manualDot = u.isManual
           ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-sky-400 ml-1.5 align-middle" title="Ajuste manual salvo no navegador"></span>'
+          : '';
+
+        const fullNameSubline = safeFullName
+          ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${safeFullName}</p>`
           : '';
 
         const btnMClass = u.gender === 'M'
@@ -989,15 +1423,16 @@
 
         return `
           <div class="grid grid-cols-12 items-center px-4 py-3 hover:bg-slate-50 dark:hover:bg-blue-950/50 transition">
-            <div class="col-span-4 sm:col-span-5 pr-2 truncate">
+            <div class="col-span-5 sm:col-span-5 pr-2 truncate">
               <a href="${u.profileUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-sky-400 hover:underline font-medium">
                 @${safeUsername}
               </a>${manualDot}
+              ${fullNameSubline}
             </div>
             <div class="col-span-3 sm:col-span-3">
               ${relationBadge}
             </div>
-            <div class="col-span-2 sm:col-span-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="col-span-1 sm:col-span-2 text-xs text-slate-500 dark:text-slate-400">
               ${formattedDate}
             </div>
             <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1">
@@ -1037,20 +1472,20 @@
     }
 
     // =========================================================================
-    // 7. EXPORTAÇÃO CSV
+    // 9. EXPORTAÇÃO CSV
     // =========================================================================
     function exportFilteredToCsv() {
       const filtered = getFilteredAndSortedUsers();
       if (filtered.length === 0) return;
 
-      const headers = ['Username', 'Link do Perfil', 'Status da Conexao', 'Genero', 'Origem Classificacao', 'Data'];
+      const headers = ['Username', 'Nome Completo', 'Link do Perfil', 'Status da Conexao', 'Genero', 'Origem Classificacao', 'Data'];
 
       const rows = filtered.map(u => {
         const status = u.isFollower && u.isFollowing
           ? 'Mutuo'
           : u.isFollowing
-            ? 'Voce segue'
-            : 'Te segue';
+            ? 'Seguindo'
+            : 'Seguidor';
 
         const genderLabel = u.gender === 'M'
           ? 'Masculino'
@@ -1060,9 +1495,11 @@
 
         const originLabel = u.isManual ? 'Manual' : 'Automatico';
         const dateStr = formatTimestamp(getRelevantTimestamp(u));
+        const cleanFullName = (u.fullName || '').replace(/;/g, ',');
 
         return [
           `@${u.username}`,
+          cleanFullName,
           u.profileUrl,
           status,
           genderLabel,
@@ -1075,10 +1512,11 @@
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
 
+      const prefix = savedProfileMeta?.username ? savedProfileMeta.username : currentConnectionFilter.toLowerCase();
       const today = new Date().toISOString().slice(0, 10);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `instagram_${currentConnectionFilter.toLowerCase()}_${today}.csv`;
+      link.download = `instagram_${prefix}_${today}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1086,7 +1524,7 @@
     }
 
     // =========================================================================
-    // 8. ESTILOS DOS FILTROS E EVENTOS DE INTERAÇÃO
+    // 10. ESTILOS DOS FILTROS E EVENTOS DE INTERAÇÃO
     // =========================================================================
     function syncFilterButtonsStyle() {
       const activeClasses = 'px-2.5 py-1 rounded-md text-xs font-medium bg-blue-600 text-white transition';
@@ -1135,7 +1573,7 @@
       writeStorageJson(STORAGE_KEYS.OVERRIDES, genderOverrides);
 
       networkUsers.forEach(u => {
-        u.gender = inferGenderFromUsername(u.username);
+        u.gender = detectUserGender(u.username, u.fullName);
         u.isManual = false;
       });
 
@@ -1147,8 +1585,11 @@
     clearAllDataBtn.addEventListener('click', () => {
       savedFollowersStore = { entries: [], fileNames: [] };
       savedFollowingStore = { entries: [], fileNames: [] };
+      savedProfileMeta = null;
+      restrictedBanner.classList.add('hidden');
       localStorage.removeItem(STORAGE_KEYS.FOLLOWERS);
       localStorage.removeItem(STORAGE_KEYS.FOLLOWING);
+      localStorage.removeItem(STORAGE_KEYS.PROFILE_META);
       refreshAllFromStores();
     });
 
@@ -1211,7 +1652,6 @@
       renderTable();
     });
 
-    // Carrega automaticamente os dados salvos ao abrir a página
     refreshAllFromStores();
   </script>
 </body>
