@@ -1,13 +1,15 @@
 # InstaFilter — Analisador de Conexões do Instagram
 
-Aplicação web full-stack desenvolvida com **Node.js**, **Express**, **Playwright** e **Tailwind CSS** para mapear, filtrar e classificar conexões (seguidores, seguindo, mútuos e não-recíprocos) de perfis públicos do Instagram — preparada para rodar tanto **localmente no terminal** quanto **online via Docker no Render**, sem depender de APIs externas pagas.
+**Aplicação Online (Render):** [https://insta-filter.onrender.com](https://insta-filter.onrender.com)
+
+Aplicação web full-stack desenvolvida com **Node.js**, **Express**, **Playwright** e **Tailwind CSS** para mapear, filtrar e classificar conexões (seguidores, seguindo, mútuos e não-recíprocos) de perfis públicos do Instagram — preparada para rodar tanto **online via Docker no Render** quanto **localmente no terminal**, sem depender de APIs externas pagas.
 
 ---
 
 ## Funcionalidades Principais
 
 - **Coleta Automatizada e Isolada via Playwright:** Navega em perfis públicos utilizando Chromium com sessão persistente (`auth.json` ou variável de ambiente), valida o ID numérico do perfil pesquisado, interrompe a leitura antes do bloco *"Sugestões para você"* do Instagram e exclui a conta secundária logada dos resultados.
-- **Pronto para Deploy na Nuvem (Render + Docker):** Conta com `Dockerfile` configurado com as dependências gráficas Linux do Chromium, flags de otimização de memória RAM (compatível com o plano gratuito de 512 MB) e autenticação via variável de ambiente (`INSTAGRAM_AUTH_JSON`).
+- **Deploy na Nuvem (Render + Docker):** Conta com `Dockerfile` configurado com as dependências gráficas Linux do Chromium, flags de otimização de memória RAM (compatível com o plano gratuito de 512 MB) e autenticação via variável de ambiente (`INSTAGRAM_AUTH_JSON`).
 - **Exportação Automática em JSON e CSV:** Gera e baixa automaticamente o arquivo estruturado `instafilter_<usuario>_<data>.json` ao final de cada busca, além de permitir exportação filtrada em `.csv` (`UTF-8 BOM`) compatível com Excel.
 - **Modo Híbrido (Online + Offline):** Além da busca automatizada, aceita importação manual de arquivos oficiais exportados pela Central de Contas da Meta (`followers_1.json` e `following.json`) ou de backups gerados pelo próprio sistema.
 - **Motor de Classificação de Gênero em 2 Camadas:**
@@ -35,6 +37,13 @@ instafilter/
 ```
 
 > **Nota:** O `server.js` resolve automaticamente os arquivos `index.html` e `manual.html` tanto na raiz do projeto quanto dentro da pasta `public/`.
+
+---
+
+## Acesso Online
+
+- **Painel Principal:** [https://insta-filter.onrender.com](https://insta-filter.onrender.com)
+- **Manual Interativo (Slides):** [https://insta-filter.onrender.com/manual.html](https://insta-filter.onrender.com/manual.html)
 
 ---
 
