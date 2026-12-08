@@ -19,7 +19,7 @@
       <div>
         <div class="flex flex-wrap items-center gap-2.5 mb-2">
           <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-blue-500/15 dark:text-sky-300 dark:border-blue-400/25">
-            Playwright Ativo • 100% Local
+            Playwright Ativo • Render & Local
           </span>
           <a href="manual.html" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-medium">
             Abrir Manual (Slides)
@@ -511,7 +511,7 @@
     // =========================================================================
     // 1. CHAVES DE ARMAZENAMENTO, API BASE E TEMA (CLARO / AZUL ESCURO)
     // =========================================================================
-    const API_BASE = window.location.port === '3000' ? '' : 'http://localhost:3000';
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
 
     const STORAGE_KEYS = {
       OVERRIDES: 'instafilter_gender_overrides_v1',
@@ -898,7 +898,7 @@
 
         if ((data.followers || []).length === 0 && (data.following || []).length === 0) {
           throw new Error(
-            `Nenhum seguidor ou seguindo foi retornado para @${target}. Verifique o terminal do servidor ou se a sessão expirou.`
+            `Nenhum seguidor ou seguindo foi retornado para @${target}. Verifique os logs do servidor ou se a sessão expirou.`
           );
         }
 
@@ -943,7 +943,7 @@
       } catch (err) {
         errorTitle.textContent = 'Não foi possível concluir a busca';
         if (err.message === 'Failed to fetch') {
-          errorMessage.textContent = 'O servidor Node.js não respondeu. Verifique se você rodou "npm start" no terminal e acesse via http://localhost:3000.';
+          errorMessage.textContent = 'O servidor não respondeu. Se estiver no Render gratuito, aguarde ~1 minuto para o container acordar e tente novamente; se estiver local, verifique se rodou "npm start".';
         } else {
           errorMessage.textContent = err.message;
         }

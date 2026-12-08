@@ -5,7 +5,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const AUTH_FILE = path.join(__dirname, 'auth.json');
 
 app.use(cors());
@@ -23,6 +23,7 @@ function sendHtmlFile(res, filename) {
 
 app.get(['/', '/index.html'], (req, res) => sendHtmlFile(res, 'index.html'));
 app.get('/manual.html', (req, res) => sendHtmlFile(res, 'manual.html'));
+app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 
 let isScraping = false;
 
@@ -31,11 +32,30 @@ function randomDelay(minMs = 1500, maxMs = 2800) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function getLoggedInUserIdFromAuth() {
+// Carrega o storageState da variável de ambiente (Render) ou do arquivo local (auth.json)
+function loadAuthState() {
+  if (process.env.INSTAGRAM_AUTH_JSON) {
+    try {
+      return JSON.parse(process.env.INSTAGRAM_AUTH_JSON.trim());
+    } catch (err) {
+      throw new Error('A variável de ambiente INSTAGRAM_AUTH_JSON contém um JSON inválido.');
+    }
+  }
+
+  if (fs.existsSync(AUTH_FILE)) {
+    try {
+      return JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
+    } catch (err) {
+      throw new Error('O arquivo auth.json local está corrompido.');
+    }
+  }
+
+  return null;
+}
+
+function getLoggedInUserIdFromState(storageState) {
   try {
-    if (!fs.existsSync(AUTH_FILE)) return null;
-    const raw = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
-    const cookie = (raw.cookies || []).find((c) => c.name === 'ds_user_id');
+    const cookie = (storageState?.cookies || []).find((c) => c.name === 'ds_user_id');
     return cookie ? String(cookie.value) : null;
   } catch (_) {
     return null;
@@ -50,7 +70,6 @@ function addValidUser(userObj, targetMap, contextInfo) {
   const lower = username.toLowerCase();
   const uid = userObj.id || userObj.pk ? String(userObj.id || userObj.pk) : null;
 
-  // Ignora o próprio perfil pesquisado e a conta secundária logada
   if (lower === contextInfo.targetUsernameLower) return;
   if (contextInfo.loggedInUserId && uid && uid === contextInfo.loggedInUserId) return;
   if (contextInfo.loggedInUsernameLower && lower === contextInfo.loggedInUsernameLower) return;
@@ -66,7 +85,6 @@ function addValidUser(userObj, targetMap, contextInfo) {
   }
 }
 
-// Extrai apenas os nós oficiais de seguidores/seguindo no GraphQL, ignorando "suggested_users" e "viewer"
 function extractTargetedGraphqlUsers(node, type, targetMap, contextInfo, insideTargetBranch = false, depth = 0) {
   if (!node || typeof node !== 'object' || depth > 12) return;
 
@@ -77,7 +95,6 @@ function extractTargetedGraphqlUsers(node, type, targetMap, contextInfo, insideT
     return;
   }
 
-  // Captura o username da conta logada se aparecer no nó "viewer" para filtrá-la
   if (node.viewer && typeof node.viewer.username === 'string') {
     contextInfo.loggedInUsernameLower = node.viewer.username.toLowerCase();
   }
@@ -97,7 +114,6 @@ function extractTargetedGraphqlUsers(node, type, targetMap, contextInfo, insideT
 
   for (const [key, value] of Object.entries(node)) {
     if (!value || typeof value !== 'object') continue;
-    // Bloqueia explicitamente blocos de sugestões e encadeamento do Instagram
     if (key === 'suggested_users' || key === 'chaining' || key === 'viewer') continue;
 
     const nextInside = insideTargetBranch || allowedKeys.includes(key);
@@ -105,7 +121,6 @@ function extractTargetedGraphqlUsers(node, type, targetMap, contextInfo, insideT
   }
 }
 
-// Localiza e clica no botão/link visível de Seguidores ou Seguindo
 async function openConnectionsDialog(page, lowerUser, type) {
   const endpointKeyword = type === 'followers' ? 'followers' : 'following';
   const counterRegex =
@@ -136,7 +151,6 @@ async function openConnectionsDialog(page, lowerUser, type) {
   return false;
 }
 
-// Fecha o modal de forma garantida antes de abrir o próximo
 async function closeConnectionsDialog(page) {
   const closeBtn = page
     .locator('div[role="dialog"] button:has(svg[aria-label="Fechar"]), div[role="dialog"] button:has(svg[aria-label="Close"])')
@@ -152,7 +166,6 @@ async function closeConnectionsDialog(page) {
   await randomDelay(800, 1300);
 }
 
-// Abre o modal de seguidores ou seguindo, rola e coleta apenas os perfis reais do alvo
 async function collectConnections(page, contextInfo, type, limit) {
   const collected = new Map();
   const endpointKeyword = type === 'followers' ? 'followers' : 'following';
@@ -165,7 +178,6 @@ async function collectConnections(page, contextInfo, type, limit) {
       const contentType = response.headers()['content-type'] || '';
       if (!contentType.includes('application/json')) return;
 
-      // 1. Endpoint REST oficial de amizades: valida o ID do perfil alvo e lê apenas json.users
       if (url.includes('/api/v1/friendships/') && url.includes(`/${endpointKeyword}`)) {
         if (contextInfo.targetUserId && !url.includes(`/friendships/${contextInfo.targetUserId}/`)) {
           return;
@@ -179,7 +191,6 @@ async function collectConnections(page, contextInfo, type, limit) {
         return;
       }
 
-      // 2. Endpoint GraphQL: extrai estritamente edge_followed_by ou edge_follow
       if (url.includes('/graphql/query') || url.includes('/api/graphql')) {
         const json = await response.json();
         extractTargetedGraphqlUsers(json, type, collected, contextInfo, false, 0);
@@ -213,7 +224,6 @@ async function collectConnections(page, contextInfo, type, limit) {
     let stagnantRounds = 0;
 
     while (collected.size < maxItems && stagnantRounds < 5) {
-      // Leitura complementar pelo DOM visível, parando imediatamente antes de "Sugestões para você"
       const domResult = await page.evaluate(
         ({ ownerLower, selfLower }) => {
           const dialog = document.querySelector('div[role="dialog"]');
@@ -239,7 +249,6 @@ async function collectConnections(page, contextInfo, type, limit) {
           let currentNode = walker.nextNode();
 
           while (currentNode) {
-            // Interrompe a leitura se atingir o bloco de sugestões do Instagram dentro do modal
             if (currentNode.children.length === 0 && currentNode.textContent) {
               const txt = currentNode.textContent.trim();
               if (
@@ -302,7 +311,6 @@ async function collectConnections(page, contextInfo, type, limit) {
       const limitLabel = limit > 0 ? limit : '∞';
       console.log(`   [${type}] Coletados: ${collected.size}/${limitLabel}`);
 
-      // Se atingiu o limite ou chegou na área de sugestões do Instagram, encerra a rolagem
       if (collected.size >= maxItems || domResult.hitSuggestions) {
         if (domResult.hitSuggestions) {
           console.log(`   [${type}] Fim da lista real atingido (seção de sugestões ignorada).`);
@@ -370,9 +378,16 @@ app.get('/api/instagram/:username', async (req, res) => {
     return res.status(400).json({ error: 'Informe um nome de usuário válido.' });
   }
 
-  if (!fs.existsSync(AUTH_FILE)) {
+  let storageState = null;
+  try {
+    storageState = loadAuthState();
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+
+  if (!storageState) {
     return res.status(401).json({
-      error: 'Sessão não encontrada. Execute "npm run login" no terminal primeiro.',
+      error: 'Sessão não encontrada. Configure INSTAGRAM_AUTH_JSON no servidor ou rode "npm run login" localmente.',
     });
   }
 
@@ -388,15 +403,21 @@ app.get('/api/instagram/:username', async (req, res) => {
   try {
     console.log(`\n🔍 Iniciando análise de @${rawUsername} (limite: ${limit === 0 ? 'Todos' : limit})...`);
 
-    const loggedInUserId = getLoggedInUserIdFromAuth();
+    const loggedInUserId = getLoggedInUserIdFromState(storageState);
 
     browser = await chromium.launch({
       headless,
-      args: ['--disable-blink-features=AutomationControlled'],
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--disable-blink-features=AutomationControlled',
+      ],
     });
 
     const context = await browser.newContext({
-      storageState: AUTH_FILE,
+      storageState,
       viewport: { width: 1280, height: 800 },
       locale: 'pt-BR',
       userAgent:
@@ -460,13 +481,13 @@ app.get('/api/instagram/:username', async (req, res) => {
     const currentUrl = page.url();
     if (currentUrl.includes('/accounts/login')) {
       return res.status(401).json({
-        error: 'A sessão da conta secundária expirou. Rode "npm run login" novamente.',
+        error: 'A sessão da conta secundária expirou. Atualize o auth.json e a variável INSTAGRAM_AUTH_JSON.',
       });
     }
 
     if (currentUrl.includes('/challenge')) {
       return res.status(403).json({
-        error: 'O Instagram pediu verificação de segurança na conta secundária. Rode "npm run login" para confirmar.',
+        error: 'O Instagram pediu verificação de segurança no IP do servidor. Confirme o login localmente e atualize INSTAGRAM_AUTH_JSON.',
       });
     }
 
@@ -543,7 +564,6 @@ app.get('/api/instagram/:username', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
-  console.log(`📄 Painel disponível em http://localhost:${PORT}/index.html`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Servidor rodando na porta ${PORT}`);
 });
