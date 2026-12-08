@@ -31,41 +31,77 @@ function randomDelay(minMs = 1500, maxMs = 2800) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Percorre recursivamente qualquer JSON do Instagram e extrai { username, fullName }
-function extractUsersRecursive(node, targetMap, targetUsernameLower, depth = 0) {
-  if (!node || typeof node !== 'object' || depth > 14) return;
+function getLoggedInUserIdFromAuth() {
+  try {
+    if (!fs.existsSync(AUTH_FILE)) return null;
+    const raw = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
+    const cookie = (raw.cookies || []).find((c) => c.name === 'ds_user_id');
+    return cookie ? String(cookie.value) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function addValidUser(userObj, targetMap, contextInfo) {
+  if (!userObj || typeof userObj !== 'object') return;
+  const username = typeof userObj.username === 'string' ? userObj.username.trim() : '';
+  if (!username || !/^[a-zA-Z0-9._]+$/.test(username)) return;
+
+  const lower = username.toLowerCase();
+  const uid = userObj.id || userObj.pk ? String(userObj.id || userObj.pk) : null;
+
+  // Ignora o próprio perfil pesquisado e a conta secundária logada
+  if (lower === contextInfo.targetUsernameLower) return;
+  if (contextInfo.loggedInUserId && uid && uid === contextInfo.loggedInUserId) return;
+  if (contextInfo.loggedInUsernameLower && lower === contextInfo.loggedInUsernameLower) return;
+
+  const cleanName = typeof userObj.full_name === 'string' ? userObj.full_name.trim() : '';
+  if (!targetMap.has(lower)) {
+    targetMap.set(lower, {
+      username,
+      fullName: cleanName,
+    });
+  } else if (!targetMap.get(lower).fullName && cleanName) {
+    targetMap.get(lower).fullName = cleanName;
+  }
+}
+
+// Extrai apenas os nós oficiais de seguidores/seguindo no GraphQL, ignorando "suggested_users" e "viewer"
+function extractTargetedGraphqlUsers(node, type, targetMap, contextInfo, insideTargetBranch = false, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 12) return;
 
   if (Array.isArray(node)) {
     for (const item of node) {
-      extractUsersRecursive(item, targetMap, targetUsernameLower, depth + 1);
+      extractTargetedGraphqlUsers(item, type, targetMap, contextInfo, insideTargetBranch, depth + 1);
     }
     return;
   }
 
-  if (
-    typeof node.username === 'string' &&
-    node.username.length > 0 &&
-    /^[a-zA-Z0-9._]+$/.test(node.username) &&
-    ('full_name' in node || 'pk' in node || 'id' in node || 'profile_pic_url' in node)
-  ) {
-    const lower = node.username.toLowerCase();
-    if (lower !== targetUsernameLower) {
-      const cleanName = typeof node.full_name === 'string' ? node.full_name.trim() : '';
-      if (!targetMap.has(lower)) {
-        targetMap.set(lower, {
-          username: node.username,
-          fullName: cleanName,
-        });
-      } else if (!targetMap.get(lower).fullName && cleanName) {
-        targetMap.get(lower).fullName = cleanName;
-      }
+  // Captura o username da conta logada se aparecer no nó "viewer" para filtrá-la
+  if (node.viewer && typeof node.viewer.username === 'string') {
+    contextInfo.loggedInUsernameLower = node.viewer.username.toLowerCase();
+  }
+
+  if (insideTargetBranch) {
+    if (node.node && typeof node.node === 'object' && typeof node.node.username === 'string') {
+      addValidUser(node.node, targetMap, contextInfo);
+    } else if (typeof node.username === 'string' && ('full_name' in node || 'pk' in node || 'id' in node)) {
+      addValidUser(node, targetMap, contextInfo);
     }
   }
 
-  for (const value of Object.values(node)) {
-    if (value && typeof value === 'object') {
-      extractUsersRecursive(value, targetMap, targetUsernameLower, depth + 1);
-    }
+  const allowedKeys =
+    type === 'followers'
+      ? ['edge_followed_by', 'xdt_api__v1__friendships__followers']
+      : ['edge_follow', 'xdt_api__v1__friendships__following'];
+
+  for (const [key, value] of Object.entries(node)) {
+    if (!value || typeof value !== 'object') continue;
+    // Bloqueia explicitamente blocos de sugestões e encadeamento do Instagram
+    if (key === 'suggested_users' || key === 'chaining' || key === 'viewer') continue;
+
+    const nextInside = insideTargetBranch || allowedKeys.includes(key);
+    extractTargetedGraphqlUsers(value, type, targetMap, contextInfo, nextInside, depth + 1);
   }
 }
 
@@ -78,15 +114,12 @@ async function openConnectionsDialog(page, lowerUser, type) {
       : /^\s*[\d.,]+\s*(mil|mi|m|k)?\s*(seguindo|following)\s*$/i;
 
   const candidates = [
-    // 1. Link visível exato do perfil sem "mutual"
     page.locator(`a[href*="/${lowerUser}/${endpointKeyword}"]:not([href*="mutual"]):visible`).first(),
-    // 2. Qualquer link visível contendo /followers ou /following sem "mutual"
     page.locator(`a[href*="/${endpointKeyword}"]:not([href*="mutual"]):visible`).first(),
-    // 3. Botão/link visível pelo texto exato do contador (ex: "542 seguidores")
-    page.locator('a:visible, button:visible, [role="link"]:visible, [role="button"]:visible')
+    page
+      .locator('a:visible, button:visible, [role="link"]:visible, [role="button"]:visible')
       .filter({ hasText: counterRegex })
       .first(),
-    // 4. Fallback caso o perfil só exiba link com mutual (contas verificadas)
     page.locator(`a[href*="/${endpointKeyword}"]:visible`).first(),
   ];
 
@@ -119,36 +152,45 @@ async function closeConnectionsDialog(page) {
   await randomDelay(800, 1300);
 }
 
-// Abre o modal de seguidores ou seguindo, rola e coleta os perfis
-async function collectConnections(page, targetUsername, type, limit) {
+// Abre o modal de seguidores ou seguindo, rola e coleta apenas os perfis reais do alvo
+async function collectConnections(page, contextInfo, type, limit) {
   const collected = new Map();
   const endpointKeyword = type === 'followers' ? 'followers' : 'following';
-  const lowerUser = targetUsername.toLowerCase();
   const maxItems = limit > 0 ? limit : Infinity;
   let restrictedByInstagram = false;
 
   const onResponse = async (response) => {
     try {
       const url = response.url();
-      const isRelevantEndpoint =
-        url.includes('/api/v1/friendships/') ||
-        url.includes('/graphql/query') ||
-        url.includes(endpointKeyword);
-
-      if (!isRelevantEndpoint) return;
-
       const contentType = response.headers()['content-type'] || '';
       if (!contentType.includes('application/json')) return;
 
-      const json = await response.json();
-      extractUsersRecursive(json, collected, lowerUser);
+      // 1. Endpoint REST oficial de amizades: valida o ID do perfil alvo e lê apenas json.users
+      if (url.includes('/api/v1/friendships/') && url.includes(`/${endpointKeyword}`)) {
+        if (contextInfo.targetUserId && !url.includes(`/friendships/${contextInfo.targetUserId}/`)) {
+          return;
+        }
+        const json = await response.json();
+        if (Array.isArray(json?.users)) {
+          for (const u of json.users) {
+            addValidUser(u, collected, contextInfo);
+          }
+        }
+        return;
+      }
+
+      // 2. Endpoint GraphQL: extrai estritamente edge_followed_by ou edge_follow
+      if (url.includes('/graphql/query') || url.includes('/api/graphql')) {
+        const json = await response.json();
+        extractTargetedGraphqlUsers(json, type, collected, contextInfo, false, 0);
+      }
     } catch (_) {}
   };
 
   page.on('response', onResponse);
 
   try {
-    const opened = await openConnectionsDialog(page, lowerUser, type);
+    const opened = await openConnectionsDialog(page, contextInfo.targetUsernameLower, type);
     if (!opened) {
       console.log(`⚠️ Não foi possível encontrar o botão visível de ${endpointKeyword}.`);
       return { users: [], restrictedByInstagram: false };
@@ -171,46 +213,84 @@ async function collectConnections(page, targetUsername, type, limit) {
     let stagnantRounds = 0;
 
     while (collected.size < maxItems && stagnantRounds < 5) {
-      // Leitura complementar pelo DOM visível do modal
-      const domUsers = await page.evaluate((ownerLower) => {
-        const dialog = document.querySelector('div[role="dialog"]');
-        if (!dialog) return [];
+      // Leitura complementar pelo DOM visível, parando imediatamente antes de "Sugestões para você"
+      const domResult = await page.evaluate(
+        ({ ownerLower, selfLower }) => {
+          const dialog = document.querySelector('div[role="dialog"]');
+          if (!dialog) return { items: [], hitSuggestions: false };
 
-        const items = [];
-        const links = dialog.querySelectorAll('a[href^="/"]');
-        const ignored = new Set([
-          'explore', 'reels', 'direct', 'accounts', 'stories', 'p', 'reel', 'tv', ownerLower
-        ]);
+          const ignored = new Set([
+            'explore',
+            'reels',
+            'direct',
+            'accounts',
+            'stories',
+            'p',
+            'reel',
+            'tv',
+            ownerLower,
+            ...(selfLower ? [selfLower] : []),
+          ]);
 
-        links.forEach((a) => {
-          const href = a.getAttribute('href') || '';
-          const match = href.match(/^\/([a-zA-Z0-9._]+)\/?$/);
-          if (!match) return;
+          const items = [];
+          let hitSuggestions = false;
 
-          const uname = match[1];
-          if (ignored.has(uname.toLowerCase())) return;
+          const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_ELEMENT);
+          let currentNode = walker.nextNode();
 
-          const row = a.closest('div[role="button"]') || a.parentElement?.parentElement?.parentElement;
-          const spans = row ? Array.from(row.querySelectorAll('span')) : [];
-          const fullNameSpan = spans.find(
-            (s) =>
-              s.textContent &&
-              s.textContent.trim() !== uname &&
-              !['Seguir', 'Seguindo', 'Remover', 'Solicitado', 'Follow', 'Following'].includes(
-                s.textContent.trim()
-              )
-          );
+          while (currentNode) {
+            // Interrompe a leitura se atingir o bloco de sugestões do Instagram dentro do modal
+            if (currentNode.children.length === 0 && currentNode.textContent) {
+              const txt = currentNode.textContent.trim();
+              if (
+                /^(sugestões para você|suggested for you|pessoas que talvez você conheça|people you may know)$/i.test(
+                  txt
+                )
+              ) {
+                hitSuggestions = true;
+                break;
+              }
+            }
 
-          items.push({
-            username: uname,
-            fullName: fullNameSpan ? fullNameSpan.textContent.trim() : '',
-          });
-        });
+            if (currentNode.tagName === 'A') {
+              const href = currentNode.getAttribute('href') || '';
+              const match = href.match(/^\/([a-zA-Z0-9._]+)\/?$/);
+              if (match) {
+                const uname = match[1];
+                if (!ignored.has(uname.toLowerCase())) {
+                  const row =
+                    currentNode.closest('div[role="button"]') ||
+                    currentNode.parentElement?.parentElement?.parentElement;
+                  const spans = row ? Array.from(row.querySelectorAll('span')) : [];
+                  const fullNameSpan = spans.find(
+                    (s) =>
+                      s.textContent &&
+                      s.textContent.trim() !== uname &&
+                      !['Seguir', 'Seguindo', 'Remover', 'Solicitado', 'Follow', 'Following'].includes(
+                        s.textContent.trim()
+                      )
+                  );
 
-        return items;
-      }, lowerUser);
+                  items.push({
+                    username: uname,
+                    fullName: fullNameSpan ? fullNameSpan.textContent.trim() : '',
+                  });
+                }
+              }
+            }
 
-      for (const item of domUsers) {
+            currentNode = walker.nextNode();
+          }
+
+          return { items, hitSuggestions };
+        },
+        {
+          ownerLower: contextInfo.targetUsernameLower,
+          selfLower: contextInfo.loggedInUsernameLower,
+        }
+      );
+
+      for (const item of domResult.items) {
         const key = item.username.toLowerCase();
         if (!collected.has(key)) {
           collected.set(key, item);
@@ -222,7 +302,13 @@ async function collectConnections(page, targetUsername, type, limit) {
       const limitLabel = limit > 0 ? limit : '∞';
       console.log(`   [${type}] Coletados: ${collected.size}/${limitLabel}`);
 
-      if (collected.size >= maxItems) break;
+      // Se atingiu o limite ou chegou na área de sugestões do Instagram, encerra a rolagem
+      if (collected.size >= maxItems || domResult.hitSuggestions) {
+        if (domResult.hitSuggestions) {
+          console.log(`   [${type}] Fim da lista real atingido (seção de sugestões ignorada).`);
+        }
+        break;
+      }
 
       if (collected.size === previousSize) {
         stagnantRounds++;
@@ -231,7 +317,6 @@ async function collectConnections(page, targetUsername, type, limit) {
         previousSize = collected.size;
       }
 
-      // Simula rolagem real do mouse e scrollTop dentro do modal
       const box = await dialogLocator.boundingBox().catch(() => null);
       if (box) {
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -255,11 +340,6 @@ async function collectConnections(page, targetUsername, type, limit) {
 
         if (targetScroll) {
           targetScroll.scrollTop = targetScroll.scrollHeight;
-        }
-
-        const links = dialog.querySelectorAll('a[href^="/"]');
-        if (links.length > 0) {
-          links[links.length - 1].scrollIntoView({ behavior: 'instant', block: 'end' });
         }
       });
 
@@ -308,6 +388,8 @@ app.get('/api/instagram/:username', async (req, res) => {
   try {
     console.log(`\n🔍 Iniciando análise de @${rawUsername} (limite: ${limit === 0 ? 'Todos' : limit})...`);
 
+    const loggedInUserId = getLoggedInUserIdFromAuth();
+
     browser = await chromium.launch({
       headless,
       args: ['--disable-blink-features=AutomationControlled'],
@@ -336,6 +418,7 @@ app.get('/api/instagram/:username', async (req, res) => {
     const page = await context.newPage();
 
     let profileVerifiedByApi = false;
+    let targetUserId = null;
     let profileData = {
       username: rawUsername,
       fullName: '',
@@ -352,6 +435,7 @@ app.get('/api/instagram/:username', async (req, res) => {
           const user = json?.data?.user;
           if (user) {
             profileVerifiedByApi = true;
+            targetUserId = user.id ? String(user.id) : null;
             profileData = {
               username: user.username || rawUsername,
               fullName: user.full_name || '',
@@ -425,10 +509,17 @@ app.get('/api/instagram/:username', async (req, res) => {
       });
     }
 
-    console.log(`✅ Perfil carregado: @${profileData.username} (${profileData.fullName || 'Sem nome'})`);
+    console.log(`✅ Perfil carregado: @${profileData.username} (ID: ${targetUserId || 'N/D'})`);
 
-    const followersRes = await collectConnections(page, profileData.username, 'followers', limit);
-    const followingRes = await collectConnections(page, profileData.username, 'following', limit);
+    const contextInfo = {
+      targetUsernameLower: profileData.username.toLowerCase(),
+      targetUserId,
+      loggedInUserId,
+      loggedInUsernameLower: null,
+    };
+
+    const followersRes = await collectConnections(page, contextInfo, 'followers', limit);
+    const followingRes = await collectConnections(page, contextInfo, 'following', limit);
 
     console.log(`🎉 Concluído! Seguidores: ${followersRes.users.length} | Seguindo: ${followingRes.users.length}\n`);
 
