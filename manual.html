@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manual Interativo — InstaFilter</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='55%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='23' cy='13' r='2.8' fill='%23bae6fd'/%3E%3Ccircle cx='32' cy='11' r='2.8' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='13' r='2.8' fill='%23fbcfe8'/%3E%3Cpath d='M16 21h32L36 35v12l-8 4V35L16 21z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -11,157 +16,843 @@
     };
   </script>
   <style>
-    @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(59, 130, 246, 0.14), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 95% 20%, rgba(14, 165, 233, 0.08), transparent 65%);
     }
-    .slide-animate {
-      animation: fadeSlide 0.22s ease-out;
+    html.dark body {
+      background-image:
+        radial-gradient(ellipse 85% 50% at 50% -15%, rgba(37, 99, 235, 0.28), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 92% 15%, rgba(14, 165, 233, 0.16), transparent 65%),
+        radial-gradient(ellipse 45% 40% at 5% 85%, rgba(99, 102, 241, 0.14), transparent 65%);
+    }
+
+    .ambient-dots {
+      background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 80%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 80%);
+    }
+    html.dark .ambient-dots {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-panel {
+      display: none;
+    }
+    .slide-panel.active {
+      display: block;
+      animation: slideFadeIn 0.26s ease-out;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-[#060d1f] dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-blue-500 selection:text-white">
+<body class="bg-slate-100 text-slate-900 dark:bg-[#060d1f] dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200 relative overflow-x-hidden">
+
+  <!-- Textura sutil de fundo -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 h-[420px] ambient-dots -z-10"></div>
 
   <!-- Cabeçalho Fixo -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-blue-900/60 bg-white/90 dark:bg-[#081126]/90 backdrop-blur">
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-[#060d1f]/85 border-b border-slate-200/80 dark:border-blue-900/50">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a
-          href="index.html"
-          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition flex items-center gap-1.5 shadow-sm"
-        >
-          <span>← Voltar ao Painel</span>
-        </a>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
-            Manual Interativo
-          </span>
-          <h1 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">
-            InstaFilter — Guia & Arquitetura
-          </h1>
+      <!-- Logo Clicável InstaFilter -->
+      <a href="index.html" class="group flex items-center gap-3 focus:outline-none">
+        <div class="relative w-10 h-10 shrink-0 rounded-xl shadow-lg shadow-blue-600/25 dark:shadow-sky-500/20 ring-1 ring-white/20 transition-transform duration-200 group-hover:scale-105">
+          <svg viewBox="0 0 64 64" class="w-full h-full rounded-xl" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="ifLogoGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="55%" stop-color="#0ea5e9" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="18" fill="url(#ifLogoGradHeader)" />
+            <circle cx="23" cy="13" r="2.8" fill="#bae6fd" />
+            <circle cx="32" cy="11" r="2.8" fill="#ffffff" />
+            <circle cx="41" cy="13" r="2.8" fill="#fbcfe8" />
+            <path d="M16 21h32L36 35v12l-8 4V35L16 21z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
         </div>
-      </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+              Insta<span class="bg-gradient-to-r from-blue-600 to-sky-500 dark:from-sky-400 dark:to-indigo-400 bg-clip-text text-transparent">Filter</span>
+            </span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25">
+              Manual
+            </span>
+          </div>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+            Guia Interativo &amp; Roteiro
+          </p>
+        </div>
+      </a>
 
-      <div class="flex items-center gap-2">
+      <!-- Ações do Cabeçalho -->
+      <div class="flex items-center gap-2 flex-wrap">
         <button
           type="button"
           id="toggleNotesBtn"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#0c1833] dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70"
-          title="Exibir ou ocultar falas sugeridas para apresentação"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70 cursor-pointer"
+          title="Mostrar ou ocultar roteiro de apresentação (tecla R)"
         >
-          🎤 Roteiro
+          <svg class="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+          <span>Roteiro</span>
         </button>
 
         <button
           type="button"
-          id="themeToggleBtn"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#0c1833] dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70"
+          id="openIndexBtn"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70 cursor-pointer"
+          title="Abrir índice de slides (tecla I)"
         >
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel" class="hidden sm:inline">Modo Claro</span>
+          <svg class="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="hidden sm:inline">Índice</span>
+        </button>
+
+        <button
+          type="button"
+          id="fullscreenBtn"
+          class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition items-center bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70 cursor-pointer"
+          title="Tela cheia (tecla F)"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+          </svg>
+        </button>
+
+        <a
+          href="index.html"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white shadow-sm shadow-blue-600/20 transition inline-flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Painel</span>
+        </a>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70 cursor-pointer"
+          title="Alternar entre Modo Claro e Azul Escuro"
+        >
+          <span id="themeIcon" class="flex items-center"></span>
+          <span id="themeLabel" class="hidden md:inline">Modo Claro</span>
         </button>
       </div>
     </div>
 
     <!-- Barra de Progresso -->
-    <div class="w-full h-1 bg-slate-200 dark:bg-blue-950">
-      <div id="progressBar" class="h-full bg-blue-600 dark:bg-sky-400 transition-all duration-300" style="width: 14.28%"></div>
+    <div class="w-full h-[3px] bg-slate-200/70 dark:bg-blue-950/90">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-blue-600 via-sky-400 to-indigo-500 transition-all duration-300" style="width: 10%"></div>
     </div>
   </header>
 
-  <!-- Área Central do Slide -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-between gap-6">
+  <!-- Área Principal dos Slides -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center gap-4">
 
-    <!-- Barra Rápida de Capítulos -->
-    <div id="chapterTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-
-    <!-- Cartão do Conteúdo Atual -->
-    <article
-      id="slideCard"
-      class="flex-1 bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-900/60 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col justify-between"
+    <!-- Container do Slide Ativo -->
+    <section
+      id="slideStage"
+      class="relative overflow-hidden bg-white/90 dark:bg-[#0c1833]/85 backdrop-blur-xl border border-slate-200/90 dark:border-blue-800/60 rounded-3xl p-6 sm:p-9 shadow-xl shadow-slate-200/60 dark:shadow-black/40 min-h-[450px] flex flex-col justify-between"
     >
-      <div id="slideContentWrapper" class="slide-animate">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span
-            id="slideTag"
-            class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-blue-500/15 dark:text-sky-300 dark:border-blue-400/25"
-          >
-            Seção 01
-          </span>
-          <span id="slideCounter" class="text-xs font-semibold text-slate-400 dark:text-slate-400">
-            1 / 7
-          </span>
+      <!-- Brilho sutil no topo do card -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500/80 dark:via-sky-400/80 to-transparent"></div>
+
+      <!-- SLIDE 1: CAPA -->
+      <article class="slide-panel active" data-slide="0" data-title="Apresentação">
+        <div class="flex flex-col items-center text-center py-4 sm:py-6 space-y-6">
+          <div class="w-20 h-20 rounded-3xl shadow-2xl shadow-blue-600/30 dark:shadow-sky-500/25 ring-1 ring-white/25">
+            <svg viewBox="0 0 64 64" class="w-full h-full rounded-3xl" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="ifLogoGradCover" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="55%" stop-color="#0ea5e9" />
+                  <stop offset="100%" stop-color="#6366f1" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="18" fill="url(#ifLogoGradCover)" />
+              <circle cx="23" cy="13" r="2.8" fill="#bae6fd" />
+              <circle cx="32" cy="11" r="2.8" fill="#ffffff" />
+              <circle cx="41" cy="13" r="2.8" fill="#fbcfe8" />
+              <path d="M16 21h32L36 35v12l-8 4V35L16 21z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Documentação &amp; Roteiro Interativo
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Insta<span class="bg-gradient-to-r from-blue-600 to-sky-500 dark:from-sky-400 dark:to-indigo-400 bg-clip-text text-transparent">Filter</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300/85 leading-relaxed">
+              Analisador full-stack de conexões do Instagram — mapeia seguidores, seguindo, mútuos, não-recíprocos e proporção estimada por gênero, rodando <strong>online no Render (Docker)</strong> ou <strong>localmente</strong> sem APIs pagas.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2">
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70 text-slate-700 dark:text-sky-300">Node.js</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70 text-slate-700 dark:text-sky-300">Express</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70 text-slate-700 dark:text-sky-300">Playwright</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70 text-slate-700 dark:text-sky-300">Tailwind CSS</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70 text-slate-700 dark:text-sky-300">Docker + Render</span>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-1">
+            <a
+              href="https://insta-filter.onrender.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white shadow-lg shadow-blue-600/20 transition inline-flex items-center gap-2"
+            >
+              <span>Abrir Online no Render</span>
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+            <a
+              href="https://github.com/Jottape7777"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-blue-800/80 bg-white/80 dark:bg-[#060d1f]/80 hover:bg-slate-50 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-200 transition"
+            >
+              github.com/Jottape7777
+            </a>
+          </div>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-2">
+            Use <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-blue-950 border border-slate-300 dark:border-blue-800 text-[10px]">←</kbd> e <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-blue-950 border border-slate-300 dark:border-blue-800 text-[10px]">→</kbd> para navegar • <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-blue-950 border border-slate-300 dark:border-blue-800 text-[10px]">R</kbd> para abrir o roteiro • Autor: <strong>João Pedro Santos Oliveira</strong>
+          </p>
         </div>
+      </article>
 
-        <h2 id="slideTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Título
-        </h2>
-        <p id="slideSubtitle" class="text-sm text-slate-600 dark:text-slate-300/85 mt-1.5 leading-relaxed">
-          Subtítulo
-        </p>
+      <!-- SLIDE 2: VISÃO GERAL & PROBLEMA -->
+      <article class="slide-panel" data-slide="1" data-title="Visão Geral">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">01 • Contexto e Objetivo</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Por que o InstaFilter existe?
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-2 max-w-2xl leading-relaxed">
+              O Instagram não oferece uma ferramenta nativa para cruzar seguidores com quem você segue, identificar não-recíprocos ou estimar a distribuição do público sem depender de aplicativos pagos ou arriscar sua senha principal.
+            </p>
+          </div>
 
-        <div id="slideBody" class="mt-6 text-sm text-slate-700 dark:text-slate-200 space-y-4"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-blue-600/10 dark:bg-sky-500/15 text-blue-600 dark:text-sky-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Zero APIs Pagas</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Substitui serviços externos caros por automação controlada via Playwright e leitura direta de arquivos JSON oficiais da Meta.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Modo Híbrido</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Funciona online com busca por <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">@username</code> e offline com importação de <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">followers_1.json</code> e <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">following.json</code>.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Local + Nuvem</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Executa no terminal do desenvolvedor ou hospedado 24/7 via Docker no Render, acessível direto pelo navegador do celular.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-blue-600/10 dark:bg-blue-500/10 border border-blue-600/20 dark:border-sky-400/25 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-semibold text-blue-900 dark:text-sky-200">
+              Entregas principais: cruzamento de conexões (Mútuos / Não retribuem), motor de gênero em 2 camadas, ajustes manuais persistentes e exportação JSON/CSV.
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: ARQUITETURA & ESTRUTURA -->
+      <article class="slide-panel" data-slide="2" data-title="Arquitetura">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">02 • Organização do Projeto</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Arquitetura &amp; Estrutura de Arquivos
+            </h2>
+          </div>
+
+          <!-- Fluxo Visual -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center text-center text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
+              <p class="font-bold text-blue-600 dark:text-sky-400">Frontend</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1"><code>index.html</code> + Tailwind</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Filtros, Gênero, localStorage</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
+              <p class="font-bold text-indigo-600 dark:text-indigo-400">API Express</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1"><code>server.js</code></p>
+              <p class="text-[10px] text-slate-400 mt-0.5">/api/instagram/:user</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
+              <p class="font-bold text-emerald-600 dark:text-emerald-400">Automação</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">Playwright Chromium</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">auth.json / Env Var</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
+              <p class="font-bold text-pink-600 dark:text-pink-400">Exportação</p>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">JSON &amp; CSV</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Backup e Excel (UTF-8)</p>
+            </div>
+          </div>
+
+          <!-- Árvore de Arquivos -->
+          <div class="rounded-2xl bg-slate-900 dark:bg-[#040916] border border-slate-700/80 dark:border-blue-900/80 p-5 overflow-x-auto">
+            <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-700/70 dark:border-blue-900/60">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="text-[11px] font-mono text-slate-400 ml-2">instafilter/</span>
+            </div>
+            <pre class="text-xs font-mono text-sky-100 leading-relaxed"><code>instafilter/
+├── public/              <span class="text-slate-400"># (Opcional) Arquivos estáticos se não estiverem na raiz</span>
+├── .gitignore           <span class="text-slate-400"># Bloqueia o envio de auth.json e node_modules ao GitHub</span>
+├── Dockerfile           <span class="text-slate-400"># Imagem Linux + Chromium pronta para deploy no Render</span>
+├── auth.json            <span class="text-slate-400"># Sessão autenticada gerada localmente (não versionar)</span>
+├── index.html           <span class="text-slate-400"># Painel principal, logo SVG, dashboard e filtros</span>
+├── manual.html          <span class="text-slate-400"># Manual interativo em slides (← / →) e roteiro</span>
+├── login.js             <span class="text-slate-400"># Login assistido para gerar o auth.json</span>
+├── server.js            <span class="text-slate-400"># Servidor Express + automação Playwright</span>
+├── package.json         <span class="text-slate-400"># Dependências e scripts NPM</span>
+└── README.md            <span class="text-slate-400"># Documentação do repositório</span></code></pre>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            <strong>Resolução automática:</strong> O <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">server.js</code> localiza <code>index.html</code> e <code>manual.html</code> tanto na raiz do projeto quanto dentro de <code>public/</code>.
+          </p>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: COLETA AUTOMATIZADA PLAYWRIGHT -->
+      <article class="slide-panel" data-slide="3" data-title="Playwright">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">03 • Engine de Coleta</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Coleta Automatizada e Isolada via Playwright
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-2">
+              O servidor controla um navegador Chromium real em modo invisível (<em>headless</em>) na nuvem ou no computador local para capturar listas com precisão.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/10 text-blue-700 dark:bg-sky-500/15 dark:text-sky-300">Sessão Persistente</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Autenticação Segura</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Carrega cookies de <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">auth.json</code> (local) ou da variável <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">INSTAGRAM_AUTH_JSON</code> (Render), sem nunca pedir senha na interface pública.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">Rede + Rolagem</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Interceptação + Scroll Híbrido</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Escuta respostas JSON internas (<code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">/api/v1/friendships/</code>) enquanto combina <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">mouse.wheel</code> e <code class="px-1 rounded bg-slate-200 dark:bg-blue-950 text-blue-700 dark:text-sky-300">scrollTop</code> com pausas humanizadas.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Isolamento</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sem Poluição de Dados</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Valida o <strong>ID numérico</strong> do perfil alvo, interrompe a leitura antes do bloco <em>"Sugestões para você"</em> e exclui automaticamente a conta secundária logada dos resultados.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Controle de Concorrência</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Fila Única (Status 429)</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                Como todos os visitantes do Render compartilham a mesma sessão, o servidor bloqueia buscas simultâneas retornando HTTP <code>429</code> para evitar colisão e excesso de memória.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: MODO HÍBRIDO & POR QUE APARECE "VIA API" -->
+      <article class="slide-panel" data-slide="4" data-title="Online vs Offline">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">04 • Fontes de Dados</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Modo Híbrido &amp; Diferença na Coluna "Data"
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-2">
+              O InstaFilter aceita tanto a pesquisa online por <code>@username</code> quanto a importação manual dos JSONs oficiais da Central de Contas da Meta ou backups do próprio sistema.
+            </p>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-blue-900/70">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-100 dark:bg-[#081126] text-slate-700 dark:text-sky-300 uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="p-3.5 border-b border-slate-200 dark:border-blue-900/60">Aspecto</th>
+                  <th class="p-3.5 border-b border-slate-200 dark:border-blue-900/60">Busca por @username (Playwright)</th>
+                  <th class="p-3.5 border-b border-slate-200 dark:border-blue-900/60">Importação Oficial (Meta JSON)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/80 dark:divide-blue-900/50 bg-white/70 dark:bg-[#060d1f]/60">
+                <tr>
+                  <td class="p-3.5 font-semibold text-slate-800 dark:text-slate-100">Arquivos necessários</td>
+                  <td class="p-3.5 text-slate-600 dark:text-slate-300">Nenhum (apenas o <code>@</code> público)</td>
+                  <td class="p-3.5 text-slate-600 dark:text-slate-300"><code>followers_1.json</code> e <code>following.json</code></td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-semibold text-slate-800 dark:text-slate-100">Perfis privados</td>
+                  <td class="p-3.5 text-slate-600 dark:text-slate-300">Não acessível (somente públicos)</td>
+                  <td class="p-3.5 text-emerald-700 dark:text-emerald-300 font-semibold">Sim (a própria conta do usuário)</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-semibold text-slate-800 dark:text-slate-100">Nome completo</td>
+                  <td class="p-3.5 text-emerald-700 dark:text-emerald-300 font-semibold">Sim (aumenta precisão de gênero)</td>
+                  <td class="p-3.5 text-slate-600 dark:text-slate-300">Não incluso (usa fallback no @)</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-semibold text-slate-800 dark:text-slate-100">Coluna "Data"</td>
+                  <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold">Via API</span></td>
+                  <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">dd/mm/aaaa</span></td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-semibold text-slate-800 dark:text-slate-100">Requisições ao Instagram</td>
+                  <td class="p-3.5 text-slate-600 dark:text-slate-300">Usa sessão do servidor</td>
+                  <td class="p-3.5 text-emerald-700 dark:text-emerald-300 font-semibold">Zero (100% local no navegador)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-sky-500/10 border border-sky-500/25 text-xs text-sky-900 dark:text-sky-200 leading-relaxed">
+            <strong>Por que na busca pelo @ aparece "Via API"?</strong> Porque a API interna do Instagram Web (<code class="px-1 rounded bg-white/60 dark:bg-blue-950">/api/v1/friendships/</code>) envia apenas <code>@username</code>, nome completo e foto — sem a data em que a conexão começou (<code>timestamp = 0</code>). Já no <code>following.json</code> baixado pela Central de Contas da Meta, o campo <code>timestamp</code> (Unix) vem preenchido e é convertido para <strong>dd/mm/aaaa</strong>.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: MOTOR DE GÊNERO EM 2 CAMADAS -->
+      <article class="slide-panel" data-slide="5" data-title="Motor de Gênero">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">05 • Inteligência de Classificação</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Motor de Gênero em 2 Camadas + Ajustes Manuais
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="relative overflow-hidden rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 to-sky-400"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Camada 1 • Prioritária</span>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Análise pelo Nome Completo</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                Normaliza acentos e extrai o primeiro nome real do perfil, ignorando automaticamente títulos e prefixos como:
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Dr.</code>
+                <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Dra.</code>
+                <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Prof.</code>
+                <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">MC</code>
+                <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">DJ</code>
+                <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Oficial</code>
+              </div>
+            </div>
+
+            <div class="relative overflow-hidden rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 to-rose-400"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400">Camada 2 • Fallback</span>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Análise pelo @username</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                Quando o nome completo não está disponível (como em importações Meta), decompõe prefixos e identifica nomes seguidos de sobrenomes brasileiros comuns (<code>silva</code>, <code>santos</code>, <code>oliveira</code>, etc.).
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+                <span class="px-2 py-0.5 rounded-lg bg-blue-500/15 text-blue-700 dark:text-sky-300 font-semibold">@joaosilva → M</span>
+                <span class="px-2 py-0.5 rounded-lg bg-pink-500/15 text-pink-700 dark:text-pink-300 font-semibold">@anacosta_rj → F</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">@loja_tech → ?</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Correções Manuais Persistentes</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/80">
+                Clique diretamente em <strong>M</strong>, <strong>F</strong> ou <strong>?</strong> na tabela para corrigir qualquer conta. Os gráficos recalculam na hora e o ajuste fica salvo no <code>localStorage</code> do navegador.
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-sm">M</span>
+              <span class="px-3 py-1.5 rounded-lg bg-pink-600 text-white text-xs font-bold shadow-sm">F</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-700 dark:bg-blue-800 text-white text-xs font-bold shadow-sm">?</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: VISUAL, EXPORTAÇÃO E INTERATIVIDADE -->
+      <article class="slide-panel" data-slide="6" data-title="Interface e Exportação">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">06 • Experiência do Usuário</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Novo Visual Azul Escuro &amp; Exportação Automática
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-400"></span>
+                Identidade Visual &amp; Temas
+              </h3>
+              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4">
+                <li><strong>Logo SVG &amp; Favicon inline:</strong> Zero arquivos externos extras, nítidos em qualquer resolução.</li>
+                <li><strong>Tema sincronizado:</strong> Alternância entre <strong>Azul Escuro</strong> e <strong>Modo Claro</strong> compartilhada entre <code>index.html</code> e <code>manual.html</code> via <code>localStorage</code>.</li>
+                <li><strong>Responsividade mobile:</strong> Tabela adaptada com avatar inicial colorido por gênero e data compactada abaixo do badge.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                Filtros, Busca &amp; Relatórios
+              </h3>
+              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4">
+                <li><strong>Cards clicáveis:</strong> Clicar em Masculino, Feminino ou Indefinido filtra a tabela instantaneamente.</li>
+                <li><strong>Backup JSON automático:</strong> Gera <code>instafilter_&lt;usuario&gt;_&lt;data&gt;.json</code> ao final de cada busca para reimportar depois.</li>
+                <li><strong>Exportação CSV (Excel):</strong> Arquivo separado por <code>;</code> com <strong>UTF-8 BOM</strong> para acentuação perfeita no Excel.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Demonstração visual da barra proporcional -->
+          <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-600 dark:text-slate-300">Exemplo de barra proporcional dinâmica no painel</span>
+              <span class="text-slate-400 tabular-nums">52% M • 40% F • 8% ?</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200/80 dark:bg-blue-950 rounded-full overflow-hidden flex p-0.5 gap-0.5 shadow-inner">
+              <div class="bg-gradient-to-r from-blue-600 to-sky-400 rounded-full" style="width: 52%"></div>
+              <div class="bg-gradient-to-r from-pink-500 to-rose-400 rounded-full" style="width: 40%"></div>
+              <div class="bg-slate-400 dark:bg-slate-600 rounded-full" style="width: 8%"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: COMO RODAR LOCALMENTE -->
+      <article class="slide-panel" data-slide="7" data-title="Execução Local">
+        <div class="space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">07 • Ambiente Local</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Como Rodar Localmente no Terminal
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-1">
+              Requisito: <strong>Node.js v18 ou superior</strong> instalado na máquina.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-2xl bg-slate-900 dark:bg-[#040916] border border-slate-700/80 dark:border-blue-900/70 p-4 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-1">1. Clonar e acessar a pasta</p>
+                <pre class="text-xs font-mono text-slate-100 overflow-x-auto"><code class="copy-target">git clone https://github.com/Jottape7777/&lt;nome-do-repositorio&gt;.git &amp;&amp; cd &lt;nome-do-repositorio&gt;</code></pre>
+              </div>
+              <button type="button" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 text-[11px] font-semibold transition cursor-pointer">Copiar</button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 dark:bg-[#040916] border border-slate-700/80 dark:border-blue-900/70 p-4 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-1">2. Instalar dependências e o Chromium</p>
+                <pre class="text-xs font-mono text-slate-100 overflow-x-auto"><code class="copy-target">npm install &amp;&amp; npx playwright install chromium</code></pre>
+              </div>
+              <button type="button" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 text-[11px] font-semibold transition cursor-pointer">Copiar</button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 dark:bg-[#040916] border border-slate-700/80 dark:border-blue-900/70 p-4 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-1">3. Gerar sessão autenticada (use conta secundária)</p>
+                <pre class="text-xs font-mono text-slate-100 overflow-x-auto"><code class="copy-target">npm run login</code></pre>
+              </div>
+              <button type="button" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 text-[11px] font-semibold transition cursor-pointer">Copiar</button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 dark:bg-[#040916] border border-slate-700/80 dark:border-blue-900/70 p-4 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-1">4. Iniciar servidor local</p>
+                <pre class="text-xs font-mono text-slate-100 overflow-x-auto"><code class="copy-target">npm start</code></pre>
+              </div>
+              <button type="button" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 text-[11px] font-semibold transition cursor-pointer">Copiar</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
+              Painel: <code class="text-blue-600 dark:text-sky-400 font-semibold">http://localhost:3000/index.html</code>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
+              Manual: <code class="text-blue-600 dark:text-sky-400 font-semibold">http://localhost:3000/manual.html</code>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: DEPLOY RENDER & ACESSO PELO CELULAR -->
+      <article class="slide-panel" data-slide="8" data-title="Render e Celular">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">08 • Nuvem e Acesso Mobile</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Deploy no Render (Docker) &amp; Uso no Celular
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-3">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/10 text-blue-700 dark:bg-sky-500/15 dark:text-sky-300">Passo a Passo Render</span>
+              <ol class="text-xs text-slate-600 dark:text-slate-300/85 space-y-2 list-decimal pl-4 leading-relaxed">
+                <li>Confirme <code>auth.json</code> e <code>node_modules/</code> no <code>.gitignore</code> antes do push.</li>
+                <li>Em <strong>dashboard.render.com</strong>, crie um <strong>Web Service</strong> conectado ao repositório do GitHub.</li>
+                <li>Selecione <strong>Runtime: Docker</strong> e <strong>Instance Type: Free</strong>.</li>
+                <li>Em <strong>Environment</strong>, crie a chave <code>INSTAGRAM_AUTH_JSON</code> e cole o JSON completo do <code>auth.json</code>.</li>
+                <li>Para atualizar o site ou este manual, basta fazer <strong>Commit &amp; Push</strong> no GitHub Desktop e aguardar o status <strong>Live</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-3">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Quem acessa pelo Celular</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Precisa fazer login no Chromium? Não.</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                O Chromium roda de forma invisível <strong>dentro do servidor no Render</strong>, utilizando a sessão salva na variável <code>INSTAGRAM_AUTH_JSON</code>.
+              </p>
+              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4">
+                <li><strong>Perfil público:</strong> Basta abrir <code>insta-filter.onrender.com</code>, digitar o <code>@</code> e tocar em <em>Analisar Perfil</em>.</li>
+                <li><strong>Perfil privado ou com datas:</strong> Tocar em <em>Importar JSON manualmente</em> e selecionar <code>followers_1.json</code> e <code>following.json</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-blue-600/10 dark:bg-blue-500/10 border border-blue-600/20 dark:border-sky-400/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-blue-900 dark:text-sky-200">
+              Dica pós-atualização: após o build voltar para <strong>Live</strong>, pressione <kbd class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-blue-950 border border-blue-300 dark:border-blue-800 text-[10px]">Ctrl + F5</kbd> para limpar o cache do navegador.
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: SEGURANÇA, LIMITES DE RAM & ENCERRAMENTO -->
+      <article class="slide-panel" data-slide="9" data-title="Segurança e Limites">
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">09 • Boas Práticas</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+              Segurança das Contas &amp; Limites de Memória
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Contas Pesquisadas</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Risco Zero</h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300/85 leading-relaxed">
+                Apenas leitura passiva de dados públicos. O Instagram não notifica nem penaliza perfis visitados ou coletados por terceiros.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Conta da Sessão (auth.json)</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Use Conta Secundária</h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300/85 leading-relaxed">
+                É a única que assume risco de <em>rate limit</em> ou verificação (<code>/challenge/</code>). Se expirar, rode <code>npm run login</code> e atualize a variável no Render.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-4 bg-sky-500/10 border border-sky-500/25 space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Modo Offline (JSON)</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Risco Zero Total</h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300/85 leading-relaxed">
+                Processa os arquivos oficiais da Meta localmente no navegador, sem fazer nenhuma requisição aos servidores do Instagram.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-1.5">
+              <h3 class="font-bold text-slate-900 dark:text-white">Limite de RAM no Render Free (512 MB)</h3>
+              <p class="text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                Node + Chromium já ocupam ~250–300 MB. Prefira <strong>50 a 300 por lista</strong> (até ~600–800 em contas médias). Acima de 1.500 perfis o DOM pode estourar a RAM; use <em>"Todos disponíveis"</em> apenas no computador local.
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-1.5">
+              <h3 class="font-bold text-slate-900 dark:text-white">Hibernação &amp; Contas Verificadas</h3>
+              <p class="text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                Containers gratuitos hibernam após <strong>15 min</strong> ociosos (~45–60s para reativar). Contas verificadas (selo azul) exibem apenas seguidores em comum por restrição nativa do Instagram.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 dark:border-blue-900/50">
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Obrigado por acompanhar! Desenvolvido por <strong class="text-slate-800 dark:text-slate-200">João Pedro Santos Oliveira</strong>.
+            </p>
+            <div class="flex items-center gap-2">
+              <a
+                href="index.html"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white shadow-md transition"
+              >
+                Abrir InstaFilter
+              </a>
+              <button
+                type="button"
+                id="restartSlidesBtn"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-blue-800/80 bg-white/80 dark:bg-[#060d1f]/80 hover:bg-slate-50 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+              >
+                Voltar ao Início
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Painel Retrátil: Roteiro de Apresentação -->
+    <section
+      id="speakerNotesPanel"
+      class="hidden bg-white/90 dark:bg-[#0c1833]/90 backdrop-blur-xl border border-blue-300/70 dark:border-sky-500/35 rounded-2xl p-5 shadow-lg space-y-2"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-sky-400"></span>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-sky-300">
+            Roteiro de Apresentação — Slide <span id="notesSlideNumber">1</span>
+          </h3>
+          <span id="notesDuration" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-blue-950 text-slate-600 dark:text-slate-300">~25s</span>
+        </div>
+        <button
+          type="button"
+          id="closeNotesBtn"
+          class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+        >
+          Ocultar ✕
+        </button>
       </div>
+      <p id="speakerNotesText" class="text-sm text-slate-700 dark:text-slate-200/95 leading-relaxed"></p>
+    </section>
 
-      <!-- Roteiro Opcional do Apresentador -->
-      <aside
-        id="speakerNotesBox"
-        class="hidden mt-8 pt-4 border-t border-slate-200 dark:border-blue-900/60"
+    <!-- Barra de Navegação Inferior -->
+    <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Navegação de slides">
+      <button
+        type="button"
+        id="prevBtn"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition inline-flex items-center gap-2 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm disabled:opacity-40 disabled:pointer-events-none dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-100 dark:border-blue-800/70 cursor-pointer"
       >
-        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
-          Roteiro de Apresentação
-        </p>
-        <p id="speakerNotesText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic"></p>
-      </aside>
-    </article>
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Anterior</span>
+      </button>
 
-    <!-- Controles Inferiores (Setas Esquerda / Direita) -->
-    <footer class="space-y-3">
-      <div class="flex items-center justify-between gap-4">
-        <button
-          type="button"
-          id="prevBtn"
-          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border-slate-300 disabled:opacity-40 disabled:pointer-events-none dark:bg-[#0c1833] dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70"
-        >
-          <span>←</span>
-          <span>Anterior</span>
-        </button>
-
-        <!-- Bolinhas Indicadoras -->
-        <div id="slideDots" class="flex items-center gap-2"></div>
-
-        <button
-          type="button"
-          id="nextBtn"
-          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 disabled:pointer-events-none shadow-sm"
-        >
-          <span>Próximo</span>
-          <span>→</span>
-        </button>
+      <div class="flex flex-col items-center gap-1.5">
+        <div id="dotsContainer" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+          Slide <strong id="currentSlideLabel" class="text-slate-900 dark:text-white">1</strong> de <span id="totalSlidesLabel">10</span>
+        </span>
       </div>
 
-      <p class="text-center text-xs text-slate-500 dark:text-slate-400">
-        Navegação por teclado ativa: pressione
-        <kbd class="px-2 py-0.5 rounded bg-white dark:bg-[#0c1833] border border-slate-300 dark:border-blue-800 text-slate-700 dark:text-sky-300 font-mono text-[11px]">←</kbd>
-        ou
-        <kbd class="px-2 py-0.5 rounded bg-white dark:bg-[#0c1833] border border-slate-300 dark:border-blue-800 text-slate-700 dark:text-sky-300 font-mono text-[11px]">→</kbd>
-        para avançar ou voltar entre as páginas do manual.
-      </p>
-    </footer>
-
+      <button
+        type="button"
+        id="nextBtn"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white shadow-md shadow-blue-600/20 disabled:opacity-40 disabled:pointer-events-none transition inline-flex items-center gap-2 cursor-pointer"
+      >
+        <span>Próximo</span>
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </nav>
   </main>
+
+  <!-- Rodapé -->
+  <footer class="mt-auto py-4 border-t border-slate-200/70 dark:border-blue-900/40">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-700 dark:text-slate-200">InstaFilter</span>
+        <span>•</span>
+        <span>Manual Interativo</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="hover:text-blue-600 dark:hover:text-sky-400 transition">Painel Principal</a>
+        <a href="https://insta-filter.onrender.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-sky-400 transition">Online (Render)</a>
+        <a href="https://github.com/Jottape7777" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-sky-400 transition">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Índice de Slides -->
+  <div id="indexModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-800/70 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Índice de Slides</h3>
+        <button type="button" id="closeIndexBtn" class="text-sm text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button>
+      </div>
+      <div id="indexGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+        Atalhos: <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">←</kbd> <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">→</kbd> navegar • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">R</kbd> roteiro • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">I</kbd> índice • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">Esc</kbd> fechar
+      </p>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
-    // 1. SINCRONIZAÇÃO DE TEMA CLARO / AZUL ESCURO
+    // 1. TEMA SINCRONIZADO COM INDEX.HTML (CLARO / AZUL ESCURO)
     // =========================================================================
-    const THEME_KEY = 'instafilter_theme_v1';
+    const THEME_STORAGE_KEY = 'instafilter_theme_v1';
+    const SUN_ICON_SVG = '<svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+    const MOON_ICON_SVG = '<svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
+
     const htmlEl = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
@@ -170,401 +861,305 @@
     function applyTheme(theme) {
       if (theme === 'light') {
         htmlEl.classList.remove('dark');
-        themeIcon.textContent = '🌙';
-        themeLabel.textContent = 'Modo Azul Escuro';
+        themeIcon.innerHTML = MOON_ICON_SVG;
+        themeLabel.textContent = 'Azul Escuro';
       } else {
         htmlEl.classList.add('dark');
-        themeIcon.textContent = '☀️';
+        themeIcon.innerHTML = SUN_ICON_SVG;
         themeLabel.textContent = 'Modo Claro';
       }
       try {
-        localStorage.setItem(THEME_KEY, theme);
-      } catch (_) {}
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (e) {}
     }
 
-    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
 
     themeToggleBtn.addEventListener('click', () => {
-      const isDark = htmlEl.classList.contains('dark');
-      applyTheme(isDark ? 'light' : 'dark');
+      applyTheme(htmlEl.classList.contains('dark') ? 'light' : 'dark');
     });
 
     // =========================================================================
-    // 2. CONTEÚDO COMPLETO DAS 7 SEÇÕES DO MANUAL
+    // 2. ROTEIRO DE APRESENTAÇÃO POR SLIDE
     // =========================================================================
-    const slides = [
+    const SPEAKER_NOTES = [
       {
-        shortTitle: '1. Arquitetura',
-        tag: 'Seção 01 • Visão Geral',
-        title: 'Visão Geral e Arquitetura do Sistema',
-        subtitle: 'Aplicação local em Node.js, Express, Playwright e Tailwind CSS para coletar, cruzar e classificar conexões de perfis públicos.',
-        body: `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
-                Arquivos do Projeto
-              </h3>
-              <ul class="mt-2.5 space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                <li><code class="font-semibold text-blue-600 dark:text-sky-300">server.js</code> — Servidor Express e motor de automação Playwright.</li>
-                <li><code class="font-semibold text-blue-600 dark:text-sky-300">login.js</code> — Script de login assistido para gerar cookies de sessão.</li>
-                <li><code class="font-semibold text-blue-600 dark:text-sky-300">auth.json</code> — Sessão autenticada salva localmente (não versionar).</li>
-                <li><code class="font-semibold text-blue-600 dark:text-sky-300">index.html</code> — Painel web com dashboard, filtros e exportação.</li>
-              </ul>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Fluxo de Execução
-              </h3>
-              <ol class="mt-2.5 space-y-2 text-xs text-slate-700 dark:text-slate-300 list-decimal list-inside">
-                <li>O painel envia o <code>@username</code> para <code>GET /api/instagram/:username</code>.</li>
-                <li>O servidor inicia o Chromium carregando <code>auth.json</code>.</li>
-                <li>Os modais de <em>Seguidores</em> e <em>Seguindo</em> são abertos e rolados.</li>
-                <li>As respostas JSON da rede e o DOM são consolidados e exibidos.</li>
-              </ol>
-            </div>
-          </div>
-        `,
-        notes: 'O InstaFilter funciona 100% localmente: o frontend em HTML e Tailwind CSS envia a requisição ao servidor Node.js, que controla o Chromium via Playwright utilizando uma sessão autenticada para coletar e cruzar seguidores e seguindo.'
+        duration: '~25s',
+        text: 'Olá! Este é o InstaFilter, uma aplicação full-stack que desenvolvi com Node.js, Express, Playwright e Tailwind CSS para mapear e classificar conexões do Instagram sem depender de APIs externas pagas. Ele roda tanto localmente quanto hospedado via Docker no Render.'
       },
       {
-        shortTitle: '2. Instalação',
-        tag: 'Seção 02 • Configuração',
-        title: 'Instalação e Autenticação (auth.json)',
-        subtitle: 'Utilize uma conta secundária do Instagram para gerar o arquivo de sessão e proteger sua conta principal.',
-        body: `
-          <div class="space-y-4">
-            <div>
-              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-                1. Instalar dependências e o navegador Chromium:
-              </p>
-              <div class="relative">
-                <pre class="bg-slate-900 text-sky-300 text-xs p-3.5 rounded-xl overflow-x-auto border border-slate-800"><code>npm install express cors playwright
-npx playwright install chromium</code></pre>
-                <button type="button" data-copy="npm install express cors playwright&#10;npx playwright install chromium" class="copy-btn absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
-                  Copiar
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-                2. Gerar o arquivo de sessão <code class="text-blue-600 dark:text-sky-400">auth.json</code> com conta secundária:
-              </p>
-              <div class="relative">
-                <pre class="bg-slate-900 text-sky-300 text-xs p-3.5 rounded-xl overflow-x-auto border border-slate-800"><code>npm run login</code></pre>
-                <button type="button" data-copy="npm run login" class="copy-btn absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
-                  Copiar
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-                3. Iniciar o servidor local e abrir <code>http://localhost:3000</code>:
-              </p>
-              <div class="relative">
-                <pre class="bg-slate-900 text-sky-300 text-xs p-3.5 rounded-xl overflow-x-auto border border-slate-800"><code>npm start</code></pre>
-                <button type="button" data-copy="npm start" class="copy-btn absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
-                  Copiar
-                </button>
-              </div>
-            </div>
-          </div>
-        `,
-        notes: 'Primeiro instalamos Express, CORS, Playwright e o Chromium. Em seguida rodamos npm run login para autenticar uma conta secundária e gravar o auth.json, e por fim iniciamos o servidor com npm start.'
+        duration: '~30s',
+        text: 'O problema que motivou o projeto é que o Instagram não mostra de forma prática quem são seus seguidores mútuos, quem não retribui ou qual é a proporção de gênero do perfil. O InstaFilter resolve isso com dois modos: busca online por @username e importação offline dos JSONs oficiais da Meta.'
       },
       {
-        shortTitle: '3. Busca Auto',
-        tag: 'Seção 03 • Automação',
-        title: 'Busca Automática via Playwright',
-        subtitle: 'Como configurar o limite de coleta, rolagem humanizada e comportamento em perfis verificados.',
-        body: `
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <p class="font-bold text-slate-900 dark:text-white">1. Informe o @username</p>
-              <p class="text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Digite qualquer perfil público (com ou sem <code>@</code>). Contas privadas não seguidas pela conta secundária retornam aviso de acesso restrito.
-              </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <p class="font-bold text-slate-900 dark:text-white">2. Escolha o Limite</p>
-              <p class="text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Selecione entre <strong>50</strong> (rápido), <strong>300</strong> (padrão) ou <strong>Todos disponíveis</strong>. O script usa rolagem híbrida e pausas de 1,8s a 3s.
-              </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <p class="font-bold text-slate-900 dark:text-white">3. Backup Automático</p>
-              <p class="text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Com o checkbox ativo, o navegador baixa automaticamente <code>instafilter_usuario_data.json</code> assim que a busca termina.
-              </p>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-            <strong>Contas Verificadas (Selo Azul):</strong> O Instagram limita a listagem completa de seguidores em perfis verificados de grande alcance, mostrando apenas seguidores em comum para visitantes. Em contas públicas comuns, todos os seguidores são coletados.
-          </div>
-        `,
-        notes: 'Na busca automática, basta digitar o arroba e escolher a quantidade desejada. O Playwright simula rolagem real do mouse e baixa o JSON automaticamente ao concluir.'
+        duration: '~30s',
+        text: 'Aqui temos a arquitetura e a organização das pastas. O frontend concentra o painel, filtros e persistência local; o server.js expõe a rota Express e coordena o Playwright; e o Dockerfile prepara o Chromium no Linux para rodar no Render. Note que o auth.json fica bloqueado no .gitignore por segurança.'
       },
       {
-        shortTitle: '4. Modo Offline',
-        tag: 'Seção 04 • Importação JSON',
-        title: 'Importação Manual de Arquivos JSON',
-        subtitle: 'Analise backups do próprio InstaFilter ou arquivos oficiais exportados pela Central de Contas da Meta.',
-        body: `
-          <ul class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-            <li class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <strong class="text-blue-600 dark:text-sky-400">1. JSON Exportado pelo InstaFilter (<code>instafilter_*.json</code>):</strong>
-              <p class="mt-1 text-slate-600 dark:text-slate-400">
-                Ao carregar no Slot 1, restaura simultaneamente seguidores, seguindo, nomes completos e metadados do perfil sem precisar consultar o Instagram novamente.
-              </p>
-            </li>
-            <li class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <strong class="text-blue-600 dark:text-sky-400">2. Seguidores Oficiais da Meta (<code>followers_1.json</code>):</strong>
-              <p class="mt-1 text-slate-600 dark:text-slate-400">
-                Aceita seleção múltipla de arquivos (ex.: <code>followers_1.json</code> + <code>followers_2.json</code>) obtidos no download oficial dos seus dados do Instagram.
-              </p>
-            </li>
-            <li class="p-4 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <strong class="text-blue-600 dark:text-sky-400">3. Seguindo Oficial da Meta (<code>following.json</code>):</strong>
-              <p class="mt-1 text-slate-600 dark:text-slate-400">
-                Inserido no Slot 2 (<code>relationships_following</code>) para cruzar mútuos e contas que não seguem de volta.
-              </p>
-            </li>
-          </ul>
-        `,
-        notes: 'Além do Playwright, o sistema opera totalmente offline aceitando tanto o JSON exportado pelo próprio painel quanto os arquivos oficiais followers_1.json e following.json da Meta.'
+        duration: '~35s',
+        text: 'Na coleta automatizada, o Playwright abre um Chromium headless autenticado pela conta secundária, intercepta as respostas JSON de rede enquanto faz rolagem híbrida com pausas humanizadas, valida o ID numérico do perfil, para antes das sugestões do Instagram e evita buscas simultâneas usando fila única com status 429.'
       },
       {
-        shortTitle: '5. Filtros & Gênero',
-        tag: 'Seção 05 • Classificação',
-        title: 'Filtros Dinâmicos e Motor de Gênero',
-        subtitle: 'Classificação léxica em duas camadas com correção manual persistente no navegador.',
-        body: `
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-200 dark:border-blue-900/60 text-slate-500 dark:text-sky-300">
-                  <th class="py-2.5 pr-4 font-semibold">Camada / Recurso</th>
-                  <th class="py-2.5 font-semibold">Funcionamento</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200 dark:divide-blue-900/40 text-slate-700 dark:text-slate-300">
-                <tr>
-                  <td class="py-3 pr-4 font-semibold">Prioridade 1: Nome Completo</td>
-                  <td class="py-3">Normaliza acentos, ignora títulos (<em>Dr., Dra., Prof., Oficial, MC, DJ</em>) e identifica o primeiro nome próprio no dicionário.</td>
-                </tr>
-                <tr>
-                  <td class="py-3 pr-4 font-semibold">Prioridade 2: @username</td>
-                  <td class="py-3">Separa tokens ou reconhece nomes seguidos de sobrenomes comuns (ex.: <code>lucasoliveira</code> → Masculino).</td>
-                </tr>
-                <tr>
-                  <td class="py-3 pr-4 font-semibold">Ajuste Manual (M / F / ?)</td>
-                  <td class="py-3">Qualquer clique nos botões <code>M</code>, <code>F</code> ou <code>?</code> recalcula os gráficos na hora e salva a preferência no <code>localStorage</code>.</td>
-                </tr>
-                <tr>
-                  <td class="py-3 pr-4 font-semibold">Escopo Dinâmico</td>
-                  <td class="py-3">As porcentagens de gênero atualizam conforme o filtro ativo (<em>Todos, Seguindo, Seguidores, Não seguem de volta ou Mútuos</em>).</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        `,
-        notes: 'O motor de gênero prioriza o nome completo real coletado e usa o username como fallback. Os gráficos recalculam dinamicamente conforme o filtro de lista selecionado.'
+        duration: '~35s',
+        text: 'Uma dúvida comum é por que a coluna Data exibe "Via API" na busca pelo @ e uma data exata quando importamos o following.json. Isso acontece porque a API web do Instagram não retorna o timestamp da conexão — apenas o username, nome e foto — enquanto a exportação oficial da Meta traz o timestamp Unix completo.'
       },
       {
-        shortTitle: '6. Exportação',
-        tag: 'Seção 06 • Dados',
-        title: 'Estrutura dos Arquivos Exportados (JSON e CSV)',
-        subtitle: 'Formato padronizado para backups completos em JSON e planilhas filtradas em CSV.',
-        body: `
-          <pre class="bg-slate-900 text-emerald-300 text-xs p-4 rounded-xl overflow-x-auto border border-slate-800"><code>{
-  "exportedAt": "2026-12-07T18:30:00.000Z",
-  "profile": {
-    "username": "perfil_exemplo",
-    "fullName": "Nome Exemplo",
-    "followersCount": 840,
-    "followingCount": 512
-  },
-  "stats": {
-    "followersCollected": 300,
-    "followingCollected": 300,
-    "mutuals": 195,
-    "notFollowingBack": 105
-  },
-  "followers": [
-    { "username": "usuario_1", "fullName": "Mariana Silva", "gender": "F" }
-  ],
-  "following": []
-}</code></pre>
-
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            O botão <strong>Exportar CSV</strong> gera uma planilha separada por ponto e vírgula (<code>;</code>) em <code>UTF-8 BOM</code> contendo apenas os perfis visíveis nos filtros atuais.
-          </p>
-        `,
-        notes: 'O arquivo JSON armazena metadados do perfil, estatísticas e arrays completos de seguidores e seguindo com gênero identificado. Já o CSV exporta exatamente o recorte filtrado na tabela.'
+        duration: '~30s',
+        text: 'O motor de classificação de gênero opera em duas camadas: primeiro analisa o nome completo do perfil, ignorando títulos como Dr., Prof., MC e DJ; se não houver nome completo, entra a camada de fallback analisando o @username com sobrenomes brasileiros. E qualquer erro pode ser corrigido manualmente em M, F ou ?, salvando no localStorage.'
       },
       {
-        shortTitle: '7. Solução de Erros',
-        tag: 'Seção 07 • Troubleshooting',
-        title: 'Solução de Problemas e Boas Práticas',
-        subtitle: 'Como resolver falhas comuns de conexão, sessão expirada ou limites da plataforma.',
-        body: `
-          <div class="space-y-3 text-xs">
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <p class="font-bold text-red-600 dark:text-red-400">Erro: "O servidor Node.js não respondeu"</p>
-              <p class="text-slate-600 dark:text-slate-300 mt-1">
-                Confirme que <code>npm start</code> está em execução no terminal e abra o sistema via <code>http://localhost:3000/index.html</code>.
-              </p>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <p class="font-bold text-amber-600 dark:text-amber-400">Erro: "Sessão expirada" ou verificação de segurança</p>
-              <p class="text-slate-600 dark:text-slate-300 mt-1">
-                Rode <code>npm run login</code> novamente para confirmar o acesso da conta secundária e atualizar o arquivo <code>auth.json</code>.
-              </p>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/60">
-              <p class="font-bold text-blue-600 dark:text-sky-400">Boas Práticas de Uso</p>
-              <p class="text-slate-600 dark:text-slate-300 mt-1">
-                Dê intervalos de alguns minutos entre coletas completas (<em>Todos disponíveis</em>) e nunca envie o arquivo <code>auth.json</code> para repositórios públicos.
-              </p>
-            </div>
-          </div>
-        `,
-        notes: 'Para manter a estabilidade, mantenha o servidor ativo em localhost:3000, renove o auth.json com npm run login sempre que necessário e evite buscas completas consecutivas sem intervalo.'
+        duration: '~25s',
+        text: 'Na última atualização visual, o sistema recebeu logo vetorial em SVG, favicon embutido, tema azul escuro sincronizado entre o painel e este manual, além de tabela responsiva com avatares coloridos. Também gera backup automático em JSON e exporta relatórios filtrados em CSV compatíveis com Excel.'
+      },
+      {
+        duration: '~25s',
+        text: 'Para rodar no computador local são quatro passos simples no terminal: clonar o repositório, instalar dependências e Chromium, gerar o arquivo auth.json com npm run login usando uma conta secundária e subir o servidor com npm start. Todos os comandos aqui possuem botão rápido de copiar.'
+      },
+      {
+        duration: '~35s',
+        text: 'No deploy em nuvem pelo Render usando Docker, basta configurar a variável de ambiente INSTAGRAM_AUTH_JSON com o conteúdo do auth.json. Assim, quem acessa o link pelo celular não precisa fazer login no Chromium: o servidor executa tudo na nuvem e devolve o resultado direto no navegador.'
+      },
+      {
+        duration: '~35s',
+        text: 'Para fechar, dois pontos essenciais: segurança e memória. As contas pesquisadas têm risco zero — é leitura passiva de perfis públicos. Apenas a conta secundária usada na sessão assume risco de limite temporário. E no plano gratuito do Render de 512 MB, o ideal é usar limites de 50 a 300 perfis por lista. Obrigado!'
       }
     ];
 
     // =========================================================================
-    // 3. CONTROLE DE NAVEGAÇÃO (TECLADO ESQUERDA / DIREITA + CLIQUES)
+    // 3. CONTROLE DE SLIDES, TECLADO (← / →), HASH E SWIPE
     // =========================================================================
-    let currentSlideIndex = 0;
-
-    const slideContentWrapper = document.getElementById('slideContentWrapper');
-    const slideTag = document.getElementById('slideTag');
-    const slideCounter = document.getElementById('slideCounter');
-    const slideTitle = document.getElementById('slideTitle');
-    const slideSubtitle = document.getElementById('slideSubtitle');
-    const slideBody = document.getElementById('slideBody');
-    const progressBar = document.getElementById('progressBar');
+    const slides = Array.from(document.querySelectorAll('.slide-panel'));
+    const totalSlides = slides.length;
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
-    const slideDots = document.getElementById('slideDots');
-    const chapterTabs = document.getElementById('chapterTabs');
-    const toggleNotesBtn = document.getElementById('toggleNotesBtn');
-    const speakerNotesBox = document.getElementById('speakerNotesBox');
+    const restartSlidesBtn = document.getElementById('restartSlidesBtn');
+    const progressBar = document.getElementById('progressBar');
+    const currentSlideLabel = document.getElementById('currentSlideLabel');
+    const totalSlidesLabel = document.getElementById('totalSlidesLabel');
+    const dotsContainer = document.getElementById('dotsContainer');
+
+    const speakerNotesPanel = document.getElementById('speakerNotesPanel');
     const speakerNotesText = document.getElementById('speakerNotesText');
+    const notesSlideNumber = document.getElementById('notesSlideNumber');
+    const notesDuration = document.getElementById('notesDuration');
+    const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+    const closeNotesBtn = document.getElementById('closeNotesBtn');
 
-    function goToSlide(index) {
-      if (index < 0 || index >= slides.length) return;
-      currentSlideIndex = index;
-      renderSlide();
+    const indexModal = document.getElementById('indexModal');
+    const indexGrid = document.getElementById('indexGrid');
+    const openIndexBtn = document.getElementById('openIndexBtn');
+    const closeIndexBtn = document.getElementById('closeIndexBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const slideStage = document.getElementById('slideStage');
+
+    totalSlidesLabel.textContent = String(totalSlides);
+
+    // Determina slide inicial a partir do hash (#slide-X)
+    let currentIndex = 0;
+    const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+    if (hashMatch) {
+      const parsed = parseInt(hashMatch[1], 10) - 1;
+      if (parsed >= 0 && parsed < totalSlides) currentIndex = parsed;
     }
 
-    function bindCopyButtons() {
-      document.querySelectorAll('.copy-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const text = btn.dataset.copy || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            const original = btn.textContent;
-            btn.textContent = 'Copiado!';
-            setTimeout(() => {
-              btn.textContent = original;
-            }, 1500);
-          } catch (_) {}
-        });
+    // Cria os indicadores (dots) e itens do índice
+    function buildIndicatorsAndIndex() {
+      dotsContainer.innerHTML = slides.map((s, i) => `
+        <button
+          type="button"
+          data-dot="${i}"
+          aria-label="Ir para o slide ${i + 1}: ${s.dataset.title || ''}"
+          title="${i + 1}. ${s.dataset.title || ''}"
+          class="dot-btn h-2 rounded-full transition-all cursor-pointer ${i === currentIndex ? 'w-6 bg-blue-600 dark:bg-sky-400' : 'w-2 bg-slate-300 dark:bg-blue-900 hover:bg-blue-400'}"
+        ></button>
+      `).join('');
+
+      indexGrid.innerHTML = slides.map((s, i) => `
+        <button
+          type="button"
+          data-goto="${i}"
+          class="index-item text-left px-3.5 py-2.5 rounded-xl border transition text-xs flex items-center gap-2.5 cursor-pointer ${i === currentIndex
+            ? 'bg-blue-600/10 border-blue-500 text-blue-700 dark:bg-sky-500/15 dark:border-sky-400 dark:text-sky-300 font-bold'
+            : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-400 dark:bg-[#060d1f] dark:border-blue-900/70 dark:text-slate-300 dark:hover:border-sky-400 font-medium'}"
+        >
+          <span class="w-6 h-6 rounded-lg bg-white dark:bg-blue-950 border border-slate-200 dark:border-blue-800 flex items-center justify-center text-[11px] font-bold shrink-0 tabular-nums">${i + 1}</span>
+          <span class="truncate">${s.dataset.title || `Slide ${i + 1}`}</span>
+        </button>
+      `).join('');
+    }
+
+    function showSlide(index) {
+      const clamped = Math.max(0, Math.min(totalSlides - 1, index));
+      currentIndex = clamped;
+
+      slides.forEach((panel, i) => {
+        panel.classList.toggle('active', i === currentIndex);
       });
+
+      currentSlideLabel.textContent = String(currentIndex + 1);
+      progressBar.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalSlides - 1;
+
+      const note = SPEAKER_NOTES[currentIndex] || { duration: '~25s', text: '' };
+      notesSlideNumber.textContent = String(currentIndex + 1);
+      notesDuration.textContent = note.duration;
+      speakerNotesText.textContent = note.text;
+
+      dotsContainer.querySelectorAll('.dot-btn').forEach((btn, i) => {
+        if (i === currentIndex) {
+          btn.className = 'dot-btn h-2 rounded-full transition-all cursor-pointer w-6 bg-blue-600 dark:bg-sky-400';
+        } else {
+          btn.className = 'dot-btn h-2 rounded-full transition-all cursor-pointer w-2 bg-slate-300 dark:bg-blue-900 hover:bg-blue-400';
+        }
+      });
+
+      indexGrid.querySelectorAll('.index-item').forEach((btn, i) => {
+        if (i === currentIndex) {
+          btn.className = 'index-item text-left px-3.5 py-2.5 rounded-xl border transition text-xs flex items-center gap-2.5 cursor-pointer bg-blue-600/10 border-blue-500 text-blue-700 dark:bg-sky-500/15 dark:border-sky-400 dark:text-sky-300 font-bold';
+        } else {
+          btn.className = 'index-item text-left px-3.5 py-2.5 rounded-xl border transition text-xs flex items-center gap-2.5 cursor-pointer bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-400 dark:bg-[#060d1f] dark:border-blue-900/70 dark:text-slate-300 dark:hover:border-sky-400 font-medium';
+        }
+      });
+
+      try {
+        history.replaceState(null, '', `#slide-${currentIndex + 1}`);
+      } catch (e) {}
     }
 
-    function renderSlide() {
-      const slide = slides[currentSlideIndex];
-      const total = slides.length;
-
-      // Reinicia animação suave a cada troca
-      slideContentWrapper.classList.remove('slide-animate');
-      void slideContentWrapper.offsetWidth;
-      slideContentWrapper.classList.add('slide-animate');
-
-      slideTag.textContent = slide.tag;
-      slideCounter.textContent = `${currentSlideIndex + 1} / ${total}`;
-      slideTitle.textContent = slide.title;
-      slideSubtitle.textContent = slide.subtitle;
-      slideBody.innerHTML = slide.body;
-      speakerNotesText.textContent = slide.notes;
-
-      const pct = ((currentSlideIndex + 1) / total) * 100;
-      progressBar.style.width = `${pct}%`;
-
-      prevBtn.disabled = currentSlideIndex === 0;
-      nextBtn.disabled = currentSlideIndex === total - 1;
-
-      // Atualiza abas superiores
-      chapterTabs.innerHTML = slides
-        .map((s, idx) => {
-          const active = idx === currentSlideIndex;
-          const cls = active
-            ? 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition'
-            : 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#0c1833] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-blue-900/60 hover:border-blue-400 transition';
-          return `<button type="button" data-slide-idx="${idx}" class="${cls}">${s.shortTitle}</button>`;
-        })
-        .join('');
-
-      // Atualiza bolinhas inferiores
-      slideDots.innerHTML = slides
-        .map((_, idx) => {
-          const active = idx === currentSlideIndex;
-          const cls = active
-            ? 'w-6 h-2.5 rounded-full bg-blue-600 dark:bg-sky-400 transition-all'
-            : 'w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 dark:bg-blue-900 dark:hover:bg-blue-700 transition-all';
-          return `<button type="button" data-slide-idx="${idx}" class="${cls}" title="Ir para página ${idx + 1}"></button>`;
-        })
-        .join('');
-
-      bindCopyButtons();
+    function nextSlide() {
+      if (currentIndex < totalSlides - 1) showSlide(currentIndex + 1);
     }
 
-    prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
-    nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+    function prevSlide() {
+      if (currentIndex > 0) showSlide(currentIndex - 1);
+    }
 
-    chapterTabs.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-slide-idx]');
-      if (btn) goToSlide(Number(btn.dataset.slideIdx));
+    function toggleNotes(force) {
+      const shouldShow = typeof force === 'boolean' ? force : speakerNotesPanel.classList.contains('hidden');
+      speakerNotesPanel.classList.toggle('hidden', !shouldShow);
+      toggleNotesBtn.classList.toggle('ring-2', shouldShow);
+      toggleNotesBtn.classList.toggle('ring-blue-500', shouldShow);
+    }
+
+    function toggleIndexModal(force) {
+      const shouldOpen = typeof force === 'boolean' ? force : indexModal.classList.contains('hidden');
+      indexModal.classList.toggle('hidden', !shouldOpen);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // Eventos de clique
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+    restartSlidesBtn.addEventListener('click', () => showSlide(0));
+
+    dotsContainer.addEventListener('click', (e) => {
+      const dot = e.target.closest('.dot-btn');
+      if (!dot) return;
+      showSlide(parseInt(dot.dataset.dot, 10));
     });
 
-    slideDots.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-slide-idx]');
-      if (btn) goToSlide(Number(btn.dataset.slideIdx));
+    toggleNotesBtn.addEventListener('click', () => toggleNotes());
+    closeNotesBtn.addEventListener('click', () => toggleNotes(false));
+
+    openIndexBtn.addEventListener('click', () => toggleIndexModal(true));
+    closeIndexBtn.addEventListener('click', () => toggleIndexModal(false));
+    indexModal.addEventListener('click', (e) => {
+      if (e.target === indexModal) toggleIndexModal(false);
+    });
+    indexGrid.addEventListener('click', (e) => {
+      const item = e.target.closest('.index-item');
+      if (!item) return;
+      showSlide(parseInt(item.dataset.goto, 10));
+      toggleIndexModal(false);
     });
 
-    toggleNotesBtn.addEventListener('click', () => {
-      speakerNotesBox.classList.toggle('hidden');
-    });
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
 
-    // Navegação pelas setas Esquerda e Direita do teclado
-    window.addEventListener('keydown', (e) => {
-      const tag = (e.target && e.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // Atalhos de teclado (setas esquerda e direita garantidas)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        toggleIndexModal(false);
+        return;
+      }
+
+      if (!indexModal.classList.contains('hidden')) return;
 
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
-        goToSlide(currentSlideIndex + 1);
+        nextSlide();
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault();
-        goToSlide(currentSlideIndex - 1);
+        prevSlide();
       } else if (e.key === 'Home') {
         e.preventDefault();
-        goToSlide(0);
+        showSlide(0);
       } else if (e.key === 'End') {
         e.preventDefault();
-        goToSlide(slides.length - 1);
+        showSlide(totalSlides - 1);
+      } else if (e.key === 'r' || e.key === 'R') {
+        toggleNotes();
+      } else if (e.key === 'i' || e.key === 'I') {
+        toggleIndexModal(true);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
       }
     });
 
-    renderSlide();
+    // Swipe no celular
+    let touchStartX = 0;
+    let touchStartY = 0;
+    slideStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    slideStage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Botões de copiar nos comandos do Slide 8
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const codeEl = btn.closest('div')?.querySelector('.copy-target');
+        if (!codeEl) return;
+        const text = codeEl.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          const original = btn.textContent;
+          btn.textContent = 'Copiado!';
+          btn.classList.add('bg-emerald-600', 'text-white');
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('bg-emerald-600', 'text-white');
+          }, 1500);
+        } catch (err) {
+          btn.textContent = 'Erro';
+          setTimeout(() => (btn.textContent = 'Copiar'), 1200);
+        }
+      });
+    });
+
+    buildIndicatorsAndIndex();
+    showSlide(currentIndex);
   </script>
 </body>
 </html>
