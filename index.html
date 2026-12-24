@@ -102,7 +102,7 @@
               </span>
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Render & Local
+                Render &amp; Local
               </span>
             </div>
             <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -126,7 +126,7 @@
           <button
             type="button"
             id="themeToggleBtn"
-            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-blue-200 dark:border-blue-800/70 cursor-pointer"
             title="Alternar entre Modo Claro e Azul Escuro"
           >
             <span id="themeIcon" class="flex items-center"></span>
@@ -171,7 +171,7 @@
         <button
           type="button"
           id="toggleJsonModeBtn"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border-slate-200 dark:bg-[#060d1f]/80 dark:hover:bg-blue-950/70 dark:text-slate-300 dark:hover:text-sky-300 dark:border-blue-900/70"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border-slate-200 dark:bg-[#060d1f]/80 dark:hover:bg-blue-950/70 dark:text-slate-300 dark:hover:text-sky-300 dark:border-blue-900/70 cursor-pointer"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12" />
@@ -309,7 +309,7 @@
           <button
             type="button"
             id="selectFollowersBtn"
-            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shadow-sm"
+            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shadow-sm cursor-pointer"
           >
             Selecionar Arquivo JSON
           </button>
@@ -348,7 +348,7 @@
           <button
             type="button"
             id="selectFollowingBtn"
-            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shadow-sm"
+            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shadow-sm cursor-pointer"
           >
             Selecionar Seguindo
           </button>
@@ -365,7 +365,7 @@
       <button
         type="button"
         id="clearAllDataBtn"
-        class="text-red-600 dark:text-red-400 hover:underline font-semibold inline-flex items-center gap-1"
+        class="text-red-600 dark:text-red-400 hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
       >
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10" />
@@ -415,10 +415,25 @@
 
       <!-- Cards de Conexões Coletadas -->
       <section class="space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-blue-300/70">
-          Resumo da Amostra Coletada
-        </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-blue-300/70">
+            Resumo da Amostra Coletada
+          </h2>
+
+          <div id="unavailableBadge" class="hidden flex items-center gap-2 text-xs">
+            <span class="text-rose-600 dark:text-rose-400 font-semibold" id="unavailableCountText">0 indisponíveis salvos</span>
+            <button
+              type="button"
+              id="clearUnavailableBtn"
+              class="px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-rose-100 text-slate-700 hover:text-rose-700 dark:bg-blue-950 dark:hover:bg-rose-500/20 dark:text-blue-200 dark:hover:text-rose-300 border border-slate-300 dark:border-blue-800 transition font-medium cursor-pointer"
+              title="Remover marcações de indisponível/desativada de todos os perfis"
+            >
+              Limpar marcações
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           <div class="bg-white/90 dark:bg-[#0c1833]/85 backdrop-blur border border-slate-200 dark:border-blue-900/60 rounded-2xl p-4 shadow-sm hover:-translate-y-0.5 transition">
             <div class="flex items-center justify-between">
               <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Seguidores</p>
@@ -466,6 +481,24 @@
             </div>
             <p id="statNotFollowingBack" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-2 tabular-nums">0</p>
           </div>
+
+          <!-- 5º Card clicável: Contas Indisponíveis / Desativadas -->
+          <button
+            type="button"
+            id="unavailableStatCard"
+            class="col-span-2 lg:col-span-1 text-left bg-white/90 dark:bg-[#0c1833]/85 backdrop-blur border border-slate-200 dark:border-blue-900/60 hover:border-rose-500 dark:hover:border-rose-400 rounded-2xl p-4 shadow-sm hover:-translate-y-0.5 transition cursor-pointer"
+            title="Clique para filtrar apenas contas marcadas como Indisponível / Desativada"
+          >
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Indisponíveis</p>
+              <span class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7zM4 4l16 16" />
+                </svg>
+              </span>
+            </div>
+            <p id="statUnavailable" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-2 tabular-nums">0</p>
+          </button>
         </div>
       </section>
 
@@ -489,7 +522,7 @@
             <button
               type="button"
               id="clearOverridesBtn"
-              class="px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-red-100 text-slate-700 hover:text-red-600 dark:bg-blue-950 dark:hover:bg-red-500/20 dark:text-blue-200 dark:hover:text-red-400 border border-slate-300 dark:border-blue-800 transition font-medium"
+              class="px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-red-100 text-slate-700 hover:text-red-600 dark:bg-blue-950 dark:hover:bg-red-500/20 dark:text-blue-200 dark:hover:text-red-400 border border-slate-300 dark:border-blue-800 transition font-medium cursor-pointer"
               title="Restaurar classificação automática em todos os perfis"
             >
               Restaurar automático
@@ -587,7 +620,7 @@
               <button
                 type="button"
                 id="clearSearchBtn"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-sm"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-sm cursor-pointer"
                 title="Limpar busca"
               >
                 ✕
@@ -610,8 +643,8 @@
               <button
                 type="button"
                 id="exportJsonBtn"
-                class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shadow-sm"
-                title="Baixar arquivo JSON completo com seguidores, seguindo e gêneros"
+                class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+                title="Baixar arquivo JSON completo com seguidores, seguindo, gênero e status da conta"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
@@ -622,7 +655,7 @@
               <button
                 type="button"
                 id="exportCsvBtn"
-                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shadow-sm"
+                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
@@ -637,42 +670,64 @@
           </div>
 
           <!-- Grupos de Botões de Filtro -->
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
-            <!-- Filtro de Conexão -->
-            <div class="flex flex-wrap items-center gap-1.5" id="connectionFilters">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Lista:</span>
-              <button type="button" data-conn="ALL" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Todos
-              </button>
-              <button type="button" data-conn="FOLLOWING" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Seguindo
-              </button>
-              <button type="button" data-conn="FOLLOWERS" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Seguidores
-              </button>
-              <button type="button" data-conn="NOT_FOLLOWING_BACK" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Não retribuem
-              </button>
-              <button type="button" data-conn="MUTUALS" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Mútuos
-              </button>
+          <div class="flex flex-col gap-2.5 pt-1">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+              <!-- Filtro de Conexão -->
+              <div class="flex flex-wrap items-center gap-1.5" id="connectionFilters">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Lista:</span>
+                <button type="button" data-conn="ALL" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Todos
+                </button>
+                <button type="button" data-conn="FOLLOWING" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Seguindo
+                </button>
+                <button type="button" data-conn="FOLLOWERS" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Seguidores
+                </button>
+                <button type="button" data-conn="NOT_FOLLOWING_BACK" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Não retribuem
+                </button>
+                <button type="button" data-conn="MUTUALS" class="conn-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Mútuos
+                </button>
+              </div>
+
+              <!-- Filtro de Gênero -->
+              <div class="flex flex-wrap items-center gap-1.5" id="genderFilters">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Gênero:</span>
+                <button type="button" data-gender="ALL" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Todos
+                </button>
+                <button type="button" data-gender="M" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Masculino
+                </button>
+                <button type="button" data-gender="F" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Feminino
+                </button>
+                <button type="button" data-gender="INDEFINIDO" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Indefinido
+                </button>
+              </div>
             </div>
 
-            <!-- Filtro de Gênero -->
-            <div class="flex flex-wrap items-center gap-1.5" id="genderFilters">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Gênero:</span>
-              <button type="button" data-gender="ALL" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Todos
-              </button>
-              <button type="button" data-gender="M" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Masculino
-              </button>
-              <button type="button" data-gender="F" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Feminino
-              </button>
-              <button type="button" data-gender="INDEFINIDO" class="gender-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
-                Indefinido
-              </button>
+            <!-- Filtro de Status da Conta (Ativa / Indisponível) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-blue-900/40">
+              <div class="flex flex-wrap items-center gap-1.5" id="accountStatusFilters">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Conta:</span>
+                <button type="button" data-status="ALL" class="status-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Todas
+                </button>
+                <button type="button" data-status="ACTIVE" class="status-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Ativas
+                </button>
+                <button type="button" data-status="UNAVAILABLE" class="status-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                  Indisponíveis<span id="statusUnavailableCount"></span>
+                </button>
+              </div>
+
+              <span class="text-[11px] text-slate-400 dark:text-slate-500">
+                Ao ver &ldquo;Usuário não encontrado&rdquo; no Instagram, marque o ícone de usuário cortado na linha.
+              </span>
             </div>
           </div>
         </div>
@@ -680,9 +735,9 @@
         <!-- Cabeçalho da Tabela -->
         <div class="grid grid-cols-12 px-4 sm:px-5 py-2.5 bg-slate-50/90 dark:bg-[#081126] border-b border-slate-200 dark:border-blue-900/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-blue-200/70">
           <div class="col-span-6 sm:col-span-5">Perfil / Nome</div>
-          <div class="col-span-3 sm:col-span-3">Conexão</div>
+          <div class="col-span-3 sm:col-span-2">Conexão</div>
           <div class="hidden sm:block sm:col-span-2">Data</div>
-          <div class="col-span-3 sm:col-span-2 text-right">Gênero</div>
+          <div class="col-span-3 sm:col-span-3 text-right">Gênero / Status</div>
         </div>
 
         <!-- Linhas da Tabela -->
@@ -696,7 +751,7 @@
             </svg>
           </div>
           <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Nenhum perfil encontrado</p>
-          <p class="text-xs text-slate-400 dark:text-slate-500">Tente ajustar os filtros de lista, gênero ou a busca por texto.</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500">Tente ajustar os filtros de lista, gênero, conta ou a busca por texto.</p>
         </div>
 
         <!-- Botão Carregar Mais -->
@@ -704,7 +759,7 @@
           <button
             type="button"
             id="loadMoreBtn"
-            class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-blue-950 dark:hover:bg-blue-900 dark:text-blue-200 text-xs font-semibold rounded-xl transition border border-slate-300/60 dark:border-blue-800/60"
+            class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-blue-950 dark:hover:bg-blue-900 dark:text-blue-200 text-xs font-semibold rounded-xl transition border border-slate-300/60 dark:border-blue-800/60 cursor-pointer"
           >
             Carregar mais perfis
           </button>
@@ -717,7 +772,7 @@
       <div class="flex items-center gap-2">
         <span class="font-bold text-slate-700 dark:text-slate-200">InstaFilter</span>
         <span>•</span>
-        <span>Node.js, Playwright & Tailwind CSS</span>
+        <span>Node.js, Playwright &amp; Tailwind CSS</span>
       </div>
       <div class="flex items-center gap-4">
         <a href="manual.html" class="hover:text-blue-600 dark:hover:text-sky-400 transition">Manual em Slides</a>
@@ -734,6 +789,7 @@
 
     const STORAGE_KEYS = {
       OVERRIDES: 'instafilter_gender_overrides_v1',
+      UNAVAILABLE: 'instafilter_unavailable_overrides_v1',
       FOLLOWERS: 'instafilter_followers_data_v1',
       FOLLOWING: 'instafilter_following_data_v1',
       PROFILE_META: 'instafilter_profile_meta_v1',
@@ -749,8 +805,15 @@
       MUTUALS: 'Mútuos'
     };
 
+    const ACCOUNT_STATUS_LABELS = {
+      ALL: '',
+      ACTIVE: 'Ativas',
+      UNAVAILABLE: 'Indisponíveis'
+    };
+
     const SUN_ICON_SVG = '<svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
     const MOON_ICON_SVG = '<svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
+    const USER_SLASH_ICON_SVG = '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7zM4 4l16 16"/></svg>';
 
     const htmlEl = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -811,6 +874,7 @@
     }
 
     let genderOverrides = readStorageJson(STORAGE_KEYS.OVERRIDES, {});
+    let unavailableOverrides = readStorageJson(STORAGE_KEYS.UNAVAILABLE, {});
     let savedFollowersStore = readStorageJson(STORAGE_KEYS.FOLLOWERS, { entries: [], fileNames: [] });
     let savedFollowingStore = readStorageJson(STORAGE_KEYS.FOLLOWING, { entries: [], fileNames: [] });
     let savedProfileMeta = readStorageJson(STORAGE_KEYS.PROFILE_META, null);
@@ -965,6 +1029,7 @@
     let networkUsers = [];
     let currentConnectionFilter = 'ALL';
     let currentGenderFilter = 'ALL';
+    let currentAccountStatusFilter = 'ALL';
     let currentSort = 'RECENT';
     let searchQuery = '';
     let visibleLimit = 100;
@@ -1034,6 +1099,11 @@
     const overridesBadge = document.getElementById('overridesBadge');
     const overridesCountText = document.getElementById('overridesCountText');
     const clearOverridesBtn = document.getElementById('clearOverridesBtn');
+    const unavailableStatCard = document.getElementById('unavailableStatCard');
+    const unavailableBadge = document.getElementById('unavailableBadge');
+    const unavailableCountText = document.getElementById('unavailableCountText');
+    const clearUnavailableBtn = document.getElementById('clearUnavailableBtn');
+    const statusUnavailableCount = document.getElementById('statusUnavailableCount');
 
     // =========================================================================
     // 5. DOWNLOAD AUTOMÁTICO E MANUAL DE JSON
@@ -1047,6 +1117,7 @@
           username: u.username,
           fullName: u.fullName || '',
           gender: u.gender,
+          accountStatus: u.isUnavailable ? 'INDISPONIVEL' : 'ATIVA',
           profileUrl: u.profileUrl,
           timestamp: u.followerTimestamp || 0
         }));
@@ -1057,6 +1128,7 @@
           username: u.username,
           fullName: u.fullName || '',
           gender: u.gender,
+          accountStatus: u.isUnavailable ? 'INDISPONIVEL' : 'ATIVA',
           profileUrl: u.profileUrl,
           timestamp: u.followingTimestamp || 0
         }));
@@ -1068,7 +1140,8 @@
           followersCollected: followersList.length,
           followingCollected: followingList.length,
           mutuals: networkUsers.filter(u => u.isFollower && u.isFollowing).length,
-          notFollowingBack: networkUsers.filter(u => u.isFollowing && !u.isFollower).length
+          notFollowingBack: networkUsers.filter(u => u.isFollowing && !u.isFollower).length,
+          unavailableMarked: networkUsers.filter(u => u.isUnavailable).length
         },
         followers: followersList,
         following: followingList
@@ -1246,6 +1319,7 @@
       const newFollowerFileNames = [];
       const newFollowing = [];
       const newFollowingFileNames = [];
+      const importedUnavailableKeys = [];
       let importedProfileMeta = null;
 
       for (const file of files) {
@@ -1255,23 +1329,31 @@
 
           if (json && typeof json === 'object' && (Array.isArray(json.followers) || Array.isArray(json.following))) {
             if (Array.isArray(json.followers)) {
-              newFollowers.push(
-                ...json.followers.map(u => ({
+              for (const u of json.followers) {
+                if (!u || !u.username) continue;
+                newFollowers.push({
                   username: u.username,
                   fullName: u.fullName || '',
                   timestamp: Number(u.timestamp) || 0
-                }))
-              );
+                });
+                if (u.accountStatus === 'INDISPONIVEL' || u.unavailable === true) {
+                  importedUnavailableKeys.push(u.username.toLowerCase());
+                }
+              }
               newFollowerFileNames.push(file.name);
             }
             if (Array.isArray(json.following)) {
-              newFollowing.push(
-                ...json.following.map(u => ({
+              for (const u of json.following) {
+                if (!u || !u.username) continue;
+                newFollowing.push({
                   username: u.username,
                   fullName: u.fullName || '',
                   timestamp: Number(u.timestamp) || 0
-                }))
-              );
+                });
+                if (u.accountStatus === 'INDISPONIVEL' || u.unavailable === true) {
+                  importedUnavailableKeys.push(u.username.toLowerCase());
+                }
+              }
               newFollowingFileNames.push(file.name);
             }
             if (json.profile && json.profile.username) {
@@ -1289,6 +1371,13 @@
         } catch (err) {
           console.error('Erro ao processar arquivo:', file.name, err);
         }
+      }
+
+      if (importedUnavailableKeys.length > 0) {
+        for (const key of importedUnavailableKeys) {
+          unavailableOverrides[key] = true;
+        }
+        writeStorageJson(STORAGE_KEYS.UNAVAILABLE, unavailableOverrides);
       }
 
       if (newFollowers.length > 0) {
@@ -1388,6 +1477,11 @@
       return { gender: detectUserGender(username, fullName), isManual: false };
     }
 
+    function resolveUnavailable(username) {
+      const key = username.toLowerCase();
+      return Boolean(unavailableOverrides[key]);
+    }
+
     function refreshAllFromStores() {
       updateUploadCardsUI();
       updateProfileMetaCard();
@@ -1402,6 +1496,7 @@
       }
 
       genderOverrides = readStorageJson(STORAGE_KEYS.OVERRIDES, {});
+      unavailableOverrides = readStorageJson(STORAGE_KEYS.UNAVAILABLE, {});
       const usersMap = new Map();
 
       for (const f of followers) {
@@ -1417,7 +1512,8 @@
           isFollower: true,
           isFollowing: false,
           gender,
-          isManual
+          isManual,
+          isUnavailable: resolveUnavailable(f.username)
         });
       }
 
@@ -1444,7 +1540,8 @@
             isFollower: false,
             isFollowing: true,
             gender,
-            isManual
+            isManual,
+            isUnavailable: resolveUnavailable(f.username)
           });
         }
       }
@@ -1455,6 +1552,7 @@
       updateConnectionStats();
       updateGenderStats();
       updateOverridesIndicator();
+      updateUnavailableIndicator();
       syncFilterButtonsStyle();
       renderTable();
 
@@ -1494,16 +1592,33 @@
       }
     }
 
+    function updateUnavailableIndicator() {
+      const savedTotal = Object.keys(unavailableOverrides).length;
+      if (savedTotal > 0) {
+        unavailableCountText.textContent = savedTotal === 1
+          ? '1 indisponível salvo'
+          : `${savedTotal} indisponíveis salvos`;
+        unavailableBadge.classList.remove('hidden');
+      } else {
+        unavailableBadge.classList.add('hidden');
+      }
+
+      const currentUnavailable = networkUsers.filter(u => u.isUnavailable).length;
+      statusUnavailableCount.textContent = currentUnavailable > 0 ? ` (${currentUnavailable})` : '';
+    }
+
     function updateConnectionStats() {
       const totalFollowers = networkUsers.filter(u => u.isFollower).length;
       const totalFollowing = networkUsers.filter(u => u.isFollowing).length;
       const mutuals = networkUsers.filter(u => u.isFollower && u.isFollowing).length;
       const notFollowingBack = networkUsers.filter(u => u.isFollowing && !u.isFollower).length;
+      const unavailableCount = networkUsers.filter(u => u.isUnavailable).length;
 
       document.getElementById('statFollowers').textContent = totalFollowers;
       document.getElementById('statFollowing').textContent = totalFollowing;
       document.getElementById('statMutuals').textContent = mutuals;
       document.getElementById('statNotFollowingBack').textContent = notFollowingBack;
+      document.getElementById('statUnavailable').textContent = unavailableCount;
     }
 
     function getScopedUsersForStats() {
@@ -1512,6 +1627,9 @@
         if (currentConnectionFilter === 'FOLLOWERS' && !u.isFollower) return false;
         if (currentConnectionFilter === 'NOT_FOLLOWING_BACK' && !(u.isFollowing && !u.isFollower)) return false;
         if (currentConnectionFilter === 'MUTUALS' && !(u.isFollower && u.isFollowing)) return false;
+
+        if (currentAccountStatusFilter === 'ACTIVE' && u.isUnavailable) return false;
+        if (currentAccountStatusFilter === 'UNAVAILABLE' && !u.isUnavailable) return false;
 
         if (searchQuery) {
           const matchUser = u.username.toLowerCase().includes(searchQuery);
@@ -1541,8 +1659,11 @@
       const femaleIdentifiedPct = identifiedTotal ? ((femaleCount / identifiedTotal) * 100).toFixed(1) : '0.0';
 
       const scopeLabel = CONNECTION_LABELS[currentConnectionFilter] || 'Toda a amostra';
+      const statusSuffix = ACCOUNT_STATUS_LABELS[currentAccountStatusFilter]
+        ? ` • ${ACCOUNT_STATUS_LABELS[currentAccountStatusFilter]}`
+        : '';
       const searchSuffix = searchQuery ? ` • filtro "${searchQuery}"` : '';
-      genderScopeBadge.textContent = `Escopo: ${scopeLabel}${searchSuffix} (${total} perfis)`;
+      genderScopeBadge.textContent = `Escopo: ${scopeLabel}${statusSuffix}${searchSuffix} (${total} perfis)`;
 
       document.getElementById('statMale').textContent = maleCount;
       document.getElementById('pctMale').textContent = `${malePct}%`;
@@ -1609,11 +1730,13 @@
         const safeFullName = u.fullName ? escapeHtml(u.fullName) : '';
         const initial = escapeHtml((u.username || '?').charAt(0).toUpperCase());
 
-        const avatarStyle = u.gender === 'M'
-          ? 'bg-blue-500/15 text-blue-700 border-blue-500/25 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25'
-          : u.gender === 'F'
-            ? 'bg-pink-500/15 text-pink-700 border-pink-500/25 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-400/25'
-            : 'bg-slate-200/80 text-slate-600 border-slate-300/80 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/50';
+        const avatarStyle = u.isUnavailable
+          ? 'bg-rose-500/15 text-rose-600 border-rose-500/30 dark:text-rose-300 dark:border-rose-400/30'
+          : u.gender === 'M'
+            ? 'bg-blue-500/15 text-blue-700 border-blue-500/25 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25'
+            : u.gender === 'F'
+              ? 'bg-pink-500/15 text-pink-700 border-pink-500/25 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-400/25'
+              : 'bg-slate-200/80 text-slate-600 border-slate-300/80 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/50';
 
         const relationBadge = u.isFollower && u.isFollowing
           ? '<span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">Mútuo</span>'
@@ -1624,11 +1747,23 @@
         const formattedDate = formatTimestamp(getRelevantTimestamp(u));
 
         const manualDot = u.isManual
-          ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-sky-400 ml-1 align-middle" title="Ajuste manual salvo no navegador"></span>'
+          ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-sky-400 ml-1 align-middle shrink-0" title="Ajuste manual de gênero salvo no navegador"></span>'
           : '';
 
+        const unavailablePill = u.isUnavailable
+          ? '<span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25 shrink-0">Indisponível</span>'
+          : '';
+
+        const usernameClasses = u.isUnavailable
+          ? 'text-rose-600/90 dark:text-rose-400/90 line-through hover:underline font-semibold text-sm truncate inline-flex items-center max-w-full'
+          : 'text-blue-600 dark:text-sky-400 hover:underline font-semibold text-sm truncate inline-flex items-center max-w-full';
+
+        const rowTint = u.isUnavailable
+          ? 'bg-rose-500/[0.04] dark:bg-rose-500/[0.06] hover:bg-rose-500/[0.08] dark:hover:bg-rose-500/[0.10]'
+          : 'hover:bg-slate-50/90 dark:hover:bg-blue-950/40';
+
         const fullNameSubline = safeFullName
-          ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate">${safeFullName}</p>`
+          ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate ${u.isUnavailable ? 'opacity-70' : ''}">${safeFullName}</p>`
           : '';
 
         const btnMClass = u.gender === 'M'
@@ -1643,48 +1778,70 @@
           ? 'bg-slate-700 text-white border-slate-600 dark:bg-blue-800 dark:text-white dark:border-blue-600 shadow-sm'
           : 'bg-slate-100 text-slate-600 border-slate-300 hover:border-slate-400 dark:bg-[#060d1f] dark:text-slate-400 dark:border-blue-900/70 dark:hover:border-blue-500';
 
+        const btnUnavailClass = u.isUnavailable
+          ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-500 shadow-sm'
+          : 'bg-slate-100 text-slate-500 border-slate-300 hover:border-rose-400 hover:text-rose-600 dark:bg-[#060d1f] dark:text-slate-400 dark:border-blue-900/70 dark:hover:border-rose-400 dark:hover:text-rose-400';
+
+        const btnUnavailTitle = u.isUnavailable
+          ? 'Marcada como Indisponível / Desativada — clique para voltar a marcar como Ativa'
+          : 'Marcar como Indisponível / Desativada (Usuário não encontrado)';
+
         return `
-          <div class="grid grid-cols-12 items-center px-4 sm:px-5 py-3 hover:bg-slate-50/90 dark:hover:bg-blue-950/40 transition">
+          <div class="grid grid-cols-12 items-center px-4 sm:px-5 py-3 transition ${rowTint}">
             <div class="col-span-6 sm:col-span-5 pr-2 flex items-center gap-3 min-w-0">
               <div class="w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${avatarStyle}">
                 ${initial}
               </div>
               <div class="min-w-0">
-                <a href="${u.profileUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-sky-400 hover:underline font-semibold text-sm truncate inline-flex items-center max-w-full">
-                  <span class="truncate">@${safeUsername}</span>${manualDot}
-                </a>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <a href="${u.profileUrl}" target="_blank" rel="noopener noreferrer" class="${usernameClasses}">
+                    <span class="truncate">@${safeUsername}</span>${manualDot}
+                  </a>
+                  ${unavailablePill}
+                </div>
                 ${fullNameSubline}
               </div>
             </div>
-            <div class="col-span-3 sm:col-span-3">
+            <div class="col-span-3 sm:col-span-2">
               ${relationBadge}
               <p class="sm:hidden text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">${formattedDate}</p>
             </div>
             <div class="hidden sm:block sm:col-span-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               ${formattedDate}
             </div>
-            <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1">
+            <div class="col-span-3 sm:col-span-3 flex flex-col sm:flex-row items-end sm:items-center justify-end gap-1.5">
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-username="${safeUsername}"
+                  data-set-gender="M"
+                  title="Marcar como Masculino"
+                  class="gender-toggle px-2 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${btnMClass}"
+                >M</button>
+                <button
+                  type="button"
+                  data-username="${safeUsername}"
+                  data-set-gender="F"
+                  title="Marcar como Feminino"
+                  class="gender-toggle px-2 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${btnFClass}"
+                >F</button>
+                <button
+                  type="button"
+                  data-username="${safeUsername}"
+                  data-set-gender="INDEFINIDO"
+                  title="Marcar como Indefinido"
+                  class="gender-toggle px-2 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${btnUClass}"
+                >?</button>
+              </div>
+              <span class="hidden sm:inline-block w-px h-5 bg-slate-200 dark:bg-blue-900/70"></span>
               <button
                 type="button"
                 data-username="${safeUsername}"
-                data-set-gender="M"
-                title="Marcar como Masculino"
-                class="gender-toggle px-2 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${btnMClass}"
-              >M</button>
-              <button
-                type="button"
-                data-username="${safeUsername}"
-                data-set-gender="F"
-                title="Marcar como Feminino"
-                class="gender-toggle px-2 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${btnFClass}"
-              >F</button>
-              <button
-                type="button"
-                data-username="${safeUsername}"
-                data-set-gender="INDEFINIDO"
-                title="Marcar como Indefinido"
-                class="gender-toggle px-2 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${btnUClass}"
-              >?</button>
+                title="${btnUnavailTitle}"
+                aria-label="${btnUnavailTitle}"
+                aria-pressed="${u.isUnavailable ? 'true' : 'false'}"
+                class="unavailable-toggle p-1.5 rounded-lg border transition cursor-pointer inline-flex items-center justify-center ${btnUnavailClass}"
+              >${USER_SLASH_ICON_SVG}</button>
             </div>
           </div>
         `;
@@ -1706,7 +1863,7 @@
       const filtered = getFilteredAndSortedUsers();
       if (filtered.length === 0) return;
 
-      const headers = ['Username', 'Nome Completo', 'Link do Perfil', 'Status da Conexao', 'Genero', 'Origem Classificacao', 'Data'];
+      const headers = ['Username', 'Nome Completo', 'Link do Perfil', 'Status da Conexao', 'Status da Conta', 'Genero', 'Origem Classificacao', 'Data'];
 
       const rows = filtered.map(u => {
         const status = u.isFollower && u.isFollowing
@@ -1714,6 +1871,8 @@
           : u.isFollowing
             ? 'Seguindo'
             : 'Seguidor';
+
+        const accountStatusLabel = u.isUnavailable ? 'Indisponivel / Desativada' : 'Ativa';
 
         const genderLabel = u.gender === 'M'
           ? 'Masculino'
@@ -1730,6 +1889,7 @@
           cleanFullName,
           u.profileUrl,
           status,
+          accountStatusLabel,
           genderLabel,
           originLabel,
           dateStr
@@ -1756,6 +1916,7 @@
     // =========================================================================
     function syncFilterButtonsStyle() {
       const activeClasses = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition cursor-pointer';
+      const activeRoseClasses = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white shadow-sm transition cursor-pointer';
       const inactiveClasses = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#060d1f] dark:text-slate-300 dark:hover:bg-blue-950 transition cursor-pointer';
 
       document.querySelectorAll('.conn-btn').forEach(b => {
@@ -1766,6 +1927,15 @@
         b.className = `gender-btn ${b.dataset.gender === currentGenderFilter ? activeClasses : inactiveClasses}`;
       });
 
+      document.querySelectorAll('.status-btn').forEach(b => {
+        const isActive = b.dataset.status === currentAccountStatusFilter;
+        if (isActive && b.dataset.status === 'UNAVAILABLE') {
+          b.className = `status-btn ${activeRoseClasses}`;
+        } else {
+          b.className = `status-btn ${isActive ? activeClasses : inactiveClasses}`;
+        }
+      });
+
       document.querySelectorAll('.gender-stat-card').forEach(card => {
         const isSelected = card.dataset.cardGender === currentGenderFilter;
         card.classList.toggle('ring-2', isSelected);
@@ -1773,22 +1943,49 @@
         card.classList.toggle('ring-pink-500', isSelected && currentGenderFilter === 'F');
         card.classList.toggle('ring-slate-400', isSelected && currentGenderFilter === 'INDEFINIDO');
       });
+
+      const isUnavailSelected = currentAccountStatusFilter === 'UNAVAILABLE';
+      unavailableStatCard.classList.toggle('ring-2', isUnavailSelected);
+      unavailableStatCard.classList.toggle('ring-rose-500', isUnavailSelected);
     }
 
     usersTableBody.addEventListener('click', (e) => {
+      const unavailBtn = e.target.closest('.unavailable-toggle');
+      if (unavailBtn) {
+        const username = unavailBtn.dataset.username;
+        const user = networkUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
+        if (!user) return;
+
+        const key = user.username.toLowerCase();
+        user.isUnavailable = !user.isUnavailable;
+
+        if (user.isUnavailable) {
+          unavailableOverrides[key] = true;
+        } else {
+          delete unavailableOverrides[key];
+        }
+        writeStorageJson(STORAGE_KEYS.UNAVAILABLE, unavailableOverrides);
+
+        updateConnectionStats();
+        updateGenderStats();
+        updateUnavailableIndicator();
+        renderTable();
+        return;
+      }
+
       const btn = e.target.closest('.gender-toggle');
       if (!btn) return;
 
       const username = btn.dataset.username;
       const newGender = btn.dataset.setGender;
-      const user = networkUsers.find(u => u.username === username);
+      const user = networkUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
 
       if (!user || user.gender === newGender) return;
 
       user.gender = newGender;
       user.isManual = true;
 
-      genderOverrides[username.toLowerCase()] = newGender;
+      genderOverrides[user.username.toLowerCase()] = newGender;
       writeStorageJson(STORAGE_KEYS.OVERRIDES, genderOverrides);
 
       updateGenderStats();
@@ -1807,6 +2004,20 @@
 
       updateGenderStats();
       updateOverridesIndicator();
+      renderTable();
+    });
+
+    clearUnavailableBtn.addEventListener('click', () => {
+      unavailableOverrides = {};
+      writeStorageJson(STORAGE_KEYS.UNAVAILABLE, unavailableOverrides);
+
+      networkUsers.forEach(u => {
+        u.isUnavailable = false;
+      });
+
+      updateConnectionStats();
+      updateGenderStats();
+      updateUnavailableIndicator();
       renderTable();
     });
 
@@ -1840,6 +2051,16 @@
       });
     });
 
+    document.querySelectorAll('.status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentAccountStatusFilter = btn.dataset.status;
+        visibleLimit = 100;
+        syncFilterButtonsStyle();
+        updateGenderStats();
+        renderTable();
+      });
+    });
+
     document.querySelectorAll('.gender-stat-card').forEach(card => {
       card.addEventListener('click', () => {
         const clickedGender = card.dataset.cardGender;
@@ -1848,6 +2069,14 @@
         syncFilterButtonsStyle();
         renderTable();
       });
+    });
+
+    unavailableStatCard.addEventListener('click', () => {
+      currentAccountStatusFilter = currentAccountStatusFilter === 'UNAVAILABLE' ? 'ALL' : 'UNAVAILABLE';
+      visibleLimit = 100;
+      syncFilterButtonsStyle();
+      updateGenderStats();
+      renderTable();
     });
 
     sortSelect.addEventListener('change', (e) => {
