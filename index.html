@@ -258,17 +258,30 @@
 
       <!-- Status de Carregamento do Playwright -->
       <div id="loadingBanner" class="hidden p-4 rounded-xl bg-blue-600/10 border border-blue-600/25 dark:bg-blue-500/10 dark:border-sky-400/25 space-y-2.5 text-xs text-blue-900 dark:text-sky-200">
-        <div class="flex items-center gap-3">
-          <svg class="animate-spin h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-          </svg>
-          <div>
-            <p class="font-bold" id="loadingTitle">Coletando dados via Playwright...</p>
-            <p class="text-slate-600 dark:text-slate-300/80 mt-0.5">
-              O Chromium está navegando com pausas humanizadas para evitar bloqueios. Aguarde a conclusão.
-            </p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="animate-spin h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <div class="min-w-0">
+              <p class="font-bold" id="loadingTitle">Coletando dados via Playwright...</p>
+              <p class="text-slate-600 dark:text-slate-300/80 mt-0.5">
+                O Chromium está navegando com pausas humanizadas para evitar bloqueios. Aguarde a conclusão.
+              </p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            id="cancelSearchBtn"
+            class="min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center justify-center gap-1.5 shrink-0 bg-white/90 hover:bg-red-50 text-red-600 hover:text-red-700 border-red-300/90 dark:bg-red-500/10 dark:hover:bg-red-500/20 dark:text-red-300 dark:border-red-400/35 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>Cancelar busca</span>
+          </button>
         </div>
         <div class="relative w-full h-1.5 bg-blue-200/70 dark:bg-blue-950 rounded-full overflow-hidden shimmer-bar"></div>
       </div>
@@ -1290,6 +1303,7 @@
     const analyzeBtnText = document.getElementById('analyzeBtnText');
     const loadingBanner = document.getElementById('loadingBanner');
     const loadingTitle = document.getElementById('loadingTitle');
+    const cancelSearchBtn = document.getElementById('cancelSearchBtn');
     const errorBanner = document.getElementById('errorBanner');
     const errorTitle = document.getElementById('errorTitle');
     const errorMessage = document.getElementById('errorMessage');
@@ -1449,12 +1463,45 @@
     // =========================================================================
     // 6. CHAMADA À API DO PLAYWRIGHT
     // =========================================================================
+    let currentSearchController = null;
+    let activeSearchId = 0;
+
+    function resetSearchLoadingUI() {
+      loadingBanner.classList.add('hidden');
+      analyzeProfileBtn.disabled = false;
+      targetUsernameInput.disabled = false;
+      analyzeBtnText.textContent = 'Analisar Perfil';
+    }
+
+    function cancelActiveSearch() {
+      if (!currentSearchController) return;
+
+      const controller = currentSearchController;
+      currentSearchController = null;
+      activeSearchId++;
+
+      controller.abort();
+      resetSearchLoadingUI();
+      errorBanner.classList.add('hidden');
+      targetUsernameInput.focus();
+      showToast('Busca cancelada no navegador.');
+    }
+
+    cancelSearchBtn.addEventListener('click', cancelActiveSearch);
+
     playwrightSearchForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const target = targetUsernameInput.value.trim().replace(/^@/, '');
       if (!target) return;
 
       const limit = scrapeLimitSelect.value;
+
+      if (currentSearchController) {
+        currentSearchController.abort();
+      }
+      const controller = new AbortController();
+      const searchId = ++activeSearchId;
+      currentSearchController = controller;
 
       errorBanner.classList.add('hidden');
       restrictedBanner.classList.add('hidden');
@@ -1465,8 +1512,12 @@
       analyzeBtnText.textContent = 'Buscando...';
 
       try {
-        const response = await fetch(`${API_BASE}/api/instagram/${encodeURIComponent(target)}?limit=${limit}`);
+        const response = await fetch(`${API_BASE}/api/instagram/${encodeURIComponent(target)}?limit=${limit}`, {
+          signal: controller.signal
+        });
         const data = await response.json();
+
+        if (controller.signal.aborted || searchId !== activeSearchId) return;
 
         if (!response.ok) {
           throw new Error(data.error || 'Erro desconhecido ao consultar o servidor.');
@@ -1519,6 +1570,9 @@
           showToast(`Análise de @${data.profile.username} concluída!`);
         }
       } catch (err) {
+        if (err.name === 'AbortError' || controller.signal.aborted || searchId !== activeSearchId) {
+          return;
+        }
         errorTitle.textContent = 'Não foi possível concluir a busca';
         if (err.message === 'Failed to fetch') {
           errorMessage.textContent = 'O servidor não respondeu. Se estiver no Render gratuito, aguarde ~1 minuto para o container acordar e tente novamente; se estiver local, verifique se rodou "npm start".';
@@ -1527,10 +1581,10 @@
         }
         errorBanner.classList.remove('hidden');
       } finally {
-        loadingBanner.classList.add('hidden');
-        analyzeProfileBtn.disabled = false;
-        targetUsernameInput.disabled = false;
-        analyzeBtnText.textContent = 'Analisar Perfil';
+        if (searchId === activeSearchId) {
+          currentSearchController = null;
+          resetSearchLoadingUI();
+        }
       }
     });
 
