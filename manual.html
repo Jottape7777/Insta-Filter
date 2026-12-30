@@ -105,6 +105,8 @@
         <button
           type="button"
           id="toggleNotesBtn"
+          aria-expanded="false"
+          aria-controls="speakerNotesPanel"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70 cursor-pointer"
           title="Mostrar ou ocultar roteiro de apresentação (tecla R)"
         >
@@ -117,6 +119,8 @@
         <button
           type="button"
           id="openIndexBtn"
+          aria-haspopup="dialog"
+          aria-controls="indexModal"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70 cursor-pointer"
           title="Abrir índice de slides (tecla I)"
         >
@@ -131,6 +135,7 @@
           id="fullscreenBtn"
           class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition items-center bg-white/90 hover:bg-slate-50 text-slate-700 border-slate-300/90 shadow-sm dark:bg-[#0c1833]/90 dark:hover:bg-[#122247] dark:text-slate-200 dark:border-blue-800/70 cursor-pointer"
           title="Tela cheia (tecla F)"
+          aria-label="Alternar tela cheia"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
@@ -171,7 +176,7 @@
     <!-- Container do Slide Ativo -->
     <section
       id="slideStage"
-      class="relative overflow-hidden bg-white/90 dark:bg-[#0c1833]/85 backdrop-blur-xl border border-slate-200/90 dark:border-blue-800/60 rounded-3xl p-6 sm:p-9 shadow-xl shadow-slate-200/60 dark:shadow-black/40 min-h-[450px] flex flex-col justify-between"
+      class="relative overflow-hidden bg-white/90 dark:bg-[#0c1833]/85 backdrop-blur-xl border border-slate-200/90 dark:border-blue-800/60 rounded-3xl p-5 sm:p-9 shadow-xl shadow-slate-200/60 dark:shadow-black/40 min-h-[460px] flex flex-col justify-between"
     >
       <!-- Brilho sutil no topo do card -->
       <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500/80 dark:via-sky-400/80 to-transparent"></div>
@@ -199,13 +204,13 @@
           <div class="space-y-3 max-w-2xl">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-600/10 text-blue-700 border border-blue-600/20 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Documentação &amp; Roteiro Interativo
+              Documentação &amp; Roteiro Interativo • Atualizado Dez/2026
             </span>
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
               Insta<span class="bg-gradient-to-r from-blue-600 to-sky-500 dark:from-sky-400 dark:to-indigo-400 bg-clip-text text-transparent">Filter</span>
             </h1>
             <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300/85 leading-relaxed">
-              Analisador full-stack de conexões do Instagram — mapeia seguidores, seguindo, mútuos, não-recíprocos e proporção estimada por gênero, rodando <strong>online no Render (Docker)</strong> ou <strong>localmente</strong> sem APIs pagas.
+              Analisador full-stack de conexões do Instagram — mapeia seguidores, seguindo, mútuos, não-recíprocos, proporção estimada por gênero e status da conta (<strong>Ativa / Indisponível</strong>), com <strong>cards responsivos no mobile</strong> e execução <strong>online no Render (Docker)</strong> ou <strong>localmente</strong> sem APIs pagas.
             </p>
           </div>
 
@@ -230,12 +235,12 @@
               </svg>
             </a>
             <a
-              href="https://github.com/Jottape7777"
+              href="https://github.com/Jottape7777/Insta-Filter"
               target="_blank"
               rel="noopener noreferrer"
               class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-blue-800/80 bg-white/80 dark:bg-[#060d1f]/80 hover:bg-slate-50 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-200 transition"
             >
-              github.com/Jottape7777
+              github.com/Jottape7777/Insta-Filter
             </a>
           </div>
 
@@ -254,7 +259,7 @@
               Por que o InstaFilter existe?
             </h2>
             <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-2 max-w-2xl leading-relaxed">
-              O Instagram não oferece uma ferramenta nativa para cruzar seguidores com quem você segue, identificar não-recíprocos ou estimar a distribuição do público sem depender de aplicativos pagos ou arriscar sua senha principal.
+              O Instagram não oferece uma ferramenta nativa para cruzar seguidores com quem você segue, identificar não-recíprocos, sinalizar contas desativadas ou estimar a distribuição do público sem depender de aplicativos pagos ou arriscar sua senha principal.
             </p>
           </div>
 
@@ -289,16 +294,16 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
                 </svg>
               </div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Local + Nuvem</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Local + Nuvem + Mobile</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
-                Executa no terminal do desenvolvedor ou hospedado 24/7 via Docker no Render, acessível direto pelo navegador do celular.
+                Executa no terminal local ou hospedado 24/7 via Docker no Render, com layout adaptado em <strong>cards compactos no celular</strong>.
               </p>
             </div>
           </div>
 
           <div class="rounded-2xl p-4 bg-blue-600/10 dark:bg-blue-500/10 border border-blue-600/20 dark:border-sky-400/25 flex flex-wrap items-center justify-between gap-3 text-xs">
             <span class="font-semibold text-blue-900 dark:text-sky-200">
-              Entregas principais: cruzamento de conexões (Mútuos / Não retribuem), motor de gênero em 2 camadas, ajustes manuais persistentes e exportação JSON/CSV.
+              Entregas principais: cruzamento de conexões (Mútuos / Não retribuem), motor de gênero em 2 camadas, status de conta (Ativa / Indisponível), persistência via localStorage, cards mobile e exportação JSON/CSV.
             </span>
           </div>
         </div>
@@ -315,26 +320,26 @@
           </div>
 
           <!-- Fluxo Visual -->
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center text-center text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch text-center text-xs">
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
               <p class="font-bold text-blue-600 dark:text-sky-400">Frontend</p>
               <p class="text-slate-600 dark:text-slate-300 mt-1"><code>index.html</code> + Tailwind</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">Filtros, Gênero, localStorage</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Cards Mobile, Gênero, Status, localStorage</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
               <p class="font-bold text-indigo-600 dark:text-indigo-400">API Express</p>
               <p class="text-slate-600 dark:text-slate-300 mt-1"><code>server.js</code></p>
-              <p class="text-[10px] text-slate-400 mt-0.5">/api/instagram/:user</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">/api/instagram/:username</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
               <p class="font-bold text-emerald-600 dark:text-emerald-400">Automação</p>
               <p class="text-slate-600 dark:text-slate-300 mt-1">Playwright Chromium</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">auth.json / Env Var</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">auth.json / Env Var / Flags RAM</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-900/70">
               <p class="font-bold text-pink-600 dark:text-pink-400">Exportação</p>
               <p class="text-slate-600 dark:text-slate-300 mt-1">JSON &amp; CSV</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">Backup e Excel (UTF-8)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Backup, Status e Excel (UTF-8)</p>
             </div>
           </div>
 
@@ -344,17 +349,17 @@
               <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="text-[11px] font-mono text-slate-400 ml-2">instafilter/</span>
+              <span class="text-[11px] font-mono text-slate-400 ml-2">Insta-Filter/</span>
             </div>
-            <pre class="text-xs font-mono text-sky-100 leading-relaxed"><code>instafilter/
+            <pre class="text-xs font-mono text-sky-100 leading-relaxed"><code>Insta-Filter/
 ├── public/              <span class="text-slate-400"># (Opcional) Arquivos estáticos se não estiverem na raiz</span>
 ├── .gitignore           <span class="text-slate-400"># Bloqueia o envio de auth.json e node_modules ao GitHub</span>
 ├── Dockerfile           <span class="text-slate-400"># Imagem Linux + Chromium pronta para deploy no Render</span>
 ├── auth.json            <span class="text-slate-400"># Sessão autenticada gerada localmente (não versionar)</span>
-├── index.html           <span class="text-slate-400"># Painel principal, logo SVG, dashboard e filtros</span>
+├── index.html           <span class="text-slate-400"># Painel principal, cards mobile, filtros de gênero e status</span>
 ├── manual.html          <span class="text-slate-400"># Manual interativo em slides (← / →) e roteiro</span>
 ├── login.js             <span class="text-slate-400"># Login assistido para gerar o auth.json</span>
-├── server.js            <span class="text-slate-400"># Servidor Express + automação Playwright</span>
+├── server.js            <span class="text-slate-400"># Servidor Express + Playwright otimizado para Docker/RAM</span>
 ├── package.json         <span class="text-slate-400"># Dependências e scripts NPM</span>
 └── README.md            <span class="text-slate-400"># Documentação do repositório</span></code></pre>
           </div>
@@ -366,19 +371,19 @@
 
       <!-- SLIDE 4: COLETA AUTOMATIZADA PLAYWRIGHT -->
       <article class="slide-panel" data-slide="3" data-title="Playwright">
-        <div class="space-y-6">
+        <div class="space-y-5">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">03 • Engine de Coleta</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
               Coleta Automatizada e Isolada via Playwright
             </h2>
             <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-2">
-              O servidor controla um navegador Chromium real em modo invisível (<em>headless</em>) na nuvem ou no computador local para capturar listas com precisão.
+              O servidor controla um navegador Chromium real em modo invisível (<em>headless</em>) com flags de economia de RAM e mitigação anti-bloqueio para capturar seguidores e seguindo isoladamente.
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
               <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/10 text-blue-700 dark:bg-sky-500/15 dark:text-sky-300">Sessão Persistente</span>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Autenticação Segura</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
@@ -386,7 +391,7 @@
               </p>
             </div>
 
-            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
               <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">Rede + Rolagem</span>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Interceptação + Scroll Híbrido</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
@@ -394,19 +399,19 @@
               </p>
             </div>
 
-            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
               <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Isolamento</span>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sem Poluição de Dados</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
-                Valida o <strong>ID numérico</strong> do perfil alvo, interrompe a leitura antes do bloco <em>"Sugestões para você"</em> e exclui automaticamente a conta secundária logada dos resultados.
+                Valida o <strong>ID numérico</strong> do perfil alvo, coleta seguidores e seguindo de forma isolada, para antes de <em>"Sugestões para você"</em> e exclui automaticamente a conta secundária logada.
               </p>
             </div>
 
-            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
-              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Controle de Concorrência</span>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Fila Única (Status 429)</h3>
+            <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Concorrência &amp; Estabilidade</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Fila Única (429) + Flags de RAM</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
-                Como todos os visitantes do Render compartilham a mesma sessão, o servidor bloqueia buscas simultâneas retornando HTTP <code>429</code> para evitar colisão e excesso de memória.
+                Bloqueia buscas simultâneas retornando HTTP <code>429</code> para evitar colisão e picos de memória. O Chromium sobe com <strong>GPU e aceleração por hardware desativadas</strong> e flags de controle de automação contra detecção.
               </p>
             </div>
           </div>
@@ -422,7 +427,7 @@
               Modo Híbrido &amp; Diferença na Coluna "Data"
             </h2>
             <p class="text-sm text-slate-600 dark:text-slate-300/85 mt-2">
-              O InstaFilter aceita tanto a pesquisa online por <code>@username</code> quanto a importação manual dos JSONs oficiais da Central de Contas da Meta ou backups do próprio sistema.
+              O InstaFilter aceita tanto a pesquisa online por <code>@username</code> quanto a importação manual dos JSONs oficiais da Central de Contas da Meta ou backups exportados pelo próprio sistema.
             </p>
           </div>
 
@@ -471,25 +476,26 @@
         </div>
       </article>
 
-      <!-- SLIDE 6: MOTOR DE GÊNERO EM 2 CAMADAS -->
-      <article class="slide-panel" data-slide="5" data-title="Motor de Gênero">
-        <div class="space-y-6">
+      <!-- SLIDE 6: MOTOR DE GÊNERO, STATUS & AJUSTES MANUAIS -->
+      <article class="slide-panel" data-slide="5" data-title="Gênero e Status">
+        <div class="space-y-5">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">05 • Inteligência de Classificação</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">05 • Inteligência e Controle Manual</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
-              Motor de Gênero em 2 Camadas + Ajustes Manuais
+              Motor de Gênero em 2 Camadas &amp; Status da Conta
             </h2>
           </div>
 
+          <!-- Linha 1: 2 Camadas -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="relative overflow-hidden rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+            <div class="relative overflow-hidden rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
               <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 to-sky-400"></span>
               <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Camada 1 • Prioritária</span>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Análise pelo Nome Completo</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Análise pelo Nome Completo</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
-                Normaliza acentos e extrai o primeiro nome real do perfil, ignorando automaticamente títulos e prefixos como:
+                Normaliza acentos e extrai o primeiro nome real, ignorando automaticamente títulos e prefixos:
               </p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
                 <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Dr.</code>
                 <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Dra.</code>
                 <code class="px-2 py-0.5 rounded-lg text-[11px] bg-white dark:bg-blue-950/90 border border-slate-200 dark:border-blue-800">Prof.</code>
@@ -499,14 +505,14 @@
               </div>
             </div>
 
-            <div class="relative overflow-hidden rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
+            <div class="relative overflow-hidden rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
               <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 to-rose-400"></span>
               <span class="text-[11px] font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400">Camada 2 • Fallback</span>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Análise pelo @username</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Análise pelo @username</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
-                Quando o nome completo não está disponível (como em importações Meta), decompõe prefixos e identifica nomes seguidos de sobrenomes brasileiros comuns (<code>silva</code>, <code>santos</code>, <code>oliveira</code>, etc.).
+                Sem nome completo (importações Meta), decompõe prefixos e identifica nomes antes de sobrenomes comuns (<code>silva</code>, <code>santos</code>, <code>oliveira</code>, etc.).
               </p>
-              <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+              <div class="flex flex-wrap gap-1.5 pt-0.5 text-[11px]">
                 <span class="px-2 py-0.5 rounded-lg bg-blue-500/15 text-blue-700 dark:text-sky-300 font-semibold">@joaosilva → M</span>
                 <span class="px-2 py-0.5 rounded-lg bg-pink-500/15 text-pink-700 dark:text-pink-300 font-semibold">@anacosta_rj → F</span>
                 <span class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">@loja_tech → ?</span>
@@ -514,29 +520,55 @@
             </div>
           </div>
 
-          <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Correções Manuais Persistentes</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-300/80">
-                Clique diretamente em <strong>M</strong>, <strong>F</strong> ou <strong>?</strong> na tabela para corrigir qualquer conta. Os gráficos recalculam na hora e o ajuste fica salvo no <code>localStorage</code> do navegador.
+          <!-- Linha 2: Persistência Manual (Gênero + Indisponível) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Correções Manuais de Gênero</h3>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-bold">M</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-pink-600 text-white text-[11px] font-bold">F</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-slate-600 dark:bg-blue-800 text-white text-[11px] font-bold">?</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                  Altere qualquer conta direto na tabela ou no card mobile; os gráficos e contadores recalculam instantaneamente.
+                </p>
+              </div>
+              <p class="text-[10px] font-mono text-blue-700 dark:text-sky-300 bg-blue-600/10 dark:bg-sky-500/10 border border-blue-600/20 dark:border-sky-400/20 px-2.5 py-1 rounded-lg break-all">
+                localStorage: instafilter_gender_overrides_v1
               </p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-sm">M</span>
-              <span class="px-3 py-1.5 rounded-lg bg-pink-600 text-white text-xs font-bold shadow-sm">F</span>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-700 dark:bg-blue-800 text-white text-xs font-bold shadow-sm">?</span>
+
+            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-amber-400/40 dark:border-amber-500/35 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Contas Indisponíveis / Desativadas</h3>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-500/25">Ativa</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold border border-amber-500/25">Indisponível</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300/80 leading-relaxed">
+                  Botões rápidos por linha para sinalizar perfis desativados, com coluna de status, filtro dedicado (<strong>Ativa / Indisponível</strong>) e integração total nos backups JSON e planilhas CSV.
+                </p>
+              </div>
+              <p class="text-[10px] font-mono text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 rounded-lg break-all">
+                localStorage: instafilter_unavailable_overrides_v1
+              </p>
             </div>
           </div>
         </div>
       </article>
 
-      <!-- SLIDE 7: VISUAL, EXPORTAÇÃO E INTERATIVIDADE -->
+      <!-- SLIDE 7: VISUAL, RESPONSIVIDADE MOBILE & EXPORTAÇÃO -->
       <article class="slide-panel" data-slide="6" data-title="Interface e Exportação">
-        <div class="space-y-6">
+        <div class="space-y-5">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">06 • Experiência do Usuário</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
-              Novo Visual Azul Escuro &amp; Exportação Automática
+              Visual Responsivo (Cards Mobile) &amp; Exportação
             </h2>
           </div>
 
@@ -544,38 +576,58 @@
             <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
               <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-400"></span>
-                Identidade Visual &amp; Temas
+                Identidade Visual &amp; Mobile First
               </h3>
-              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4">
-                <li><strong>Logo SVG &amp; Favicon inline:</strong> Zero arquivos externos extras, nítidos em qualquer resolução.</li>
-                <li><strong>Tema sincronizado:</strong> Alternância entre <strong>Azul Escuro</strong> e <strong>Modo Claro</strong> compartilhada entre <code>index.html</code> e <code>manual.html</code> via <code>localStorage</code>.</li>
-                <li><strong>Responsividade mobile:</strong> Tabela adaptada com avatar inicial colorido por gênero e data compactada abaixo do badge.</li>
+              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4 leading-relaxed">
+                <li><strong>Linhas viram cards no mobile:</strong> Em celulares, a tabela se transforma em cards compactos com avatar colorido, badges e ações de marcação rápida.</li>
+                <li><strong>Grades adaptáveis:</strong> Layout reorganizado automaticamente entre celulares, tablets e monitores widescreen.</li>
+                <li><strong>Tema sincronizado + SVG inline:</strong> Alternância entre <strong>Azul Escuro</strong> e <strong>Modo Claro</strong> compartilhada via <code>instafilter_theme_v1</code>, com logo e favicon vetoriais.</li>
               </ul>
             </div>
 
             <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2.5">
               <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                Filtros, Busca &amp; Relatórios
+                Filtros Dinâmicos &amp; Relatórios
               </h3>
-              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4">
-                <li><strong>Cards clicáveis:</strong> Clicar em Masculino, Feminino ou Indefinido filtra a tabela instantaneamente.</li>
-                <li><strong>Backup JSON automático:</strong> Gera <code>instafilter_&lt;usuario&gt;_&lt;data&gt;.json</code> ao final de cada busca para reimportar depois.</li>
-                <li><strong>Exportação CSV (Excel):</strong> Arquivo separado por <code>;</code> com <strong>UTF-8 BOM</strong> para acentuação perfeita no Excel.</li>
+              <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4 leading-relaxed">
+                <li><strong>Cards e filtros combináveis:</strong> Filtre instantaneamente por conexão, gênero (Masculino, Feminino, Indefinido) e status da conta (<strong>Ativa / Indisponível</strong>).</li>
+                <li><strong>Backup JSON automático e manual:</strong> Salva <code>instafilter_&lt;usuario&gt;_&lt;data&gt;.json</code> preservando classificações e status para reimportar depois.</li>
+                <li><strong>Exportação CSV (Excel):</strong> Separador <code>;</code> com <strong>UTF-8 BOM</strong> para acentuação correta, incluindo gênero e status da conta.</li>
               </ul>
             </div>
           </div>
 
-          <!-- Demonstração visual da barra proporcional -->
-          <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2">
-            <div class="flex items-center justify-between text-xs font-semibold">
-              <span class="text-slate-600 dark:text-slate-300">Exemplo de barra proporcional dinâmica no painel</span>
-              <span class="text-slate-400 tabular-nums">52% M • 40% F • 8% ?</span>
+          <!-- Demonstração visual: Card mobile + Barra proporcional -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-2 flex flex-col justify-center">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-slate-600 dark:text-slate-300">Barra proporcional dinâmica</span>
+                <span class="text-slate-400 tabular-nums">52% M • 40% F • 8% ?</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-200/80 dark:bg-blue-950 rounded-full overflow-hidden flex p-0.5 gap-0.5 shadow-inner">
+                <div class="bg-gradient-to-r from-blue-600 to-sky-400 rounded-full" style="width: 52%"></div>
+                <div class="bg-gradient-to-r from-pink-500 to-rose-400 rounded-full" style="width: 40%"></div>
+                <div class="bg-slate-400 dark:bg-slate-600 rounded-full" style="width: 8%"></div>
+              </div>
             </div>
-            <div class="w-full h-3.5 bg-slate-200/80 dark:bg-blue-950 rounded-full overflow-hidden flex p-0.5 gap-0.5 shadow-inner">
-              <div class="bg-gradient-to-r from-blue-600 to-sky-400 rounded-full" style="width: 52%"></div>
-              <div class="bg-gradient-to-r from-pink-500 to-rose-400 rounded-full" style="width: 40%"></div>
-              <div class="bg-slate-400 dark:bg-slate-600 rounded-full" style="width: 8%"></div>
+
+            <div class="rounded-2xl p-3.5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-sky-400 text-white text-xs font-extrabold flex items-center justify-center shrink-0">J</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900 dark:text-white truncate">@exemplo_perfil</p>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">Ativa</span>
+                    <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">Via API</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">M</span>
+                <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-blue-950 text-slate-500 dark:text-slate-400 text-[10px] font-bold">F</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold border border-amber-500/25">!</span>
+              </div>
             </div>
           </div>
         </div>
@@ -598,7 +650,7 @@
             <div class="rounded-2xl bg-slate-900 dark:bg-[#040916] border border-slate-700/80 dark:border-blue-900/70 p-4 flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-1">1. Clonar e acessar a pasta</p>
-                <pre class="text-xs font-mono text-slate-100 overflow-x-auto"><code class="copy-target">git clone https://github.com/Jottape7777/&lt;nome-do-repositorio&gt;.git &amp;&amp; cd &lt;nome-do-repositorio&gt;</code></pre>
+                <pre class="text-xs font-mono text-slate-100 overflow-x-auto"><code class="copy-target">git clone https://github.com/Jottape7777/Insta-Filter.git &amp;&amp; cd Insta-Filter</code></pre>
               </div>
               <button type="button" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 text-[11px] font-semibold transition cursor-pointer">Copiar</button>
             </div>
@@ -654,29 +706,29 @@
               <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/10 text-blue-700 dark:bg-sky-500/15 dark:text-sky-300">Passo a Passo Render</span>
               <ol class="text-xs text-slate-600 dark:text-slate-300/85 space-y-2 list-decimal pl-4 leading-relaxed">
                 <li>Confirme <code>auth.json</code> e <code>node_modules/</code> no <code>.gitignore</code> antes do push.</li>
-                <li>Em <strong>dashboard.render.com</strong>, crie um <strong>Web Service</strong> conectado ao repositório do GitHub.</li>
-                <li>Selecione <strong>Runtime: Docker</strong> e <strong>Instance Type: Free</strong>.</li>
+                <li>Em <strong>dashboard.render.com</strong>, crie um <strong>Web Service</strong> conectado ao repositório <code>Insta-Filter</code>.</li>
+                <li>Selecione <strong>Runtime: Docker</strong> e <strong>Instance Type: Free</strong> (o <code>server.js</code> já aplica flags de economia de RAM).</li>
                 <li>Em <strong>Environment</strong>, crie a chave <code>INSTAGRAM_AUTH_JSON</code> e cole o JSON completo do <code>auth.json</code>.</li>
-                <li>Para atualizar o site ou este manual, basta fazer <strong>Commit &amp; Push</strong> no GitHub Desktop e aguardar o status <strong>Live</strong>.</li>
+                <li>Para atualizar o painel ou este manual, faça <strong>Commit &amp; Push</strong> no GitHub Desktop e acompanhe o deploy até <strong>Live</strong>.</li>
               </ol>
             </div>
 
             <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-3">
-              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Quem acessa pelo Celular</span>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Precisa fazer login no Chromium? Não.</h3>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">Quem acessa pelo Celular</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Experiência Mobile em Cards, Sem Login</h3>
               <p class="text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
-                O Chromium roda de forma invisível <strong>dentro do servidor no Render</strong>, utilizando a sessão salva na variável <code>INSTAGRAM_AUTH_JSON</code>.
+                O Chromium roda de forma invisível <strong>dentro do servidor no Render</strong>, usando a variável <code>INSTAGRAM_AUTH_JSON</code>. No celular, os resultados aparecem em <strong>cards compactos</strong> com botões de gênero e status.
               </p>
               <ul class="text-xs text-slate-600 dark:text-slate-300/85 space-y-1.5 list-disc pl-4">
-                <li><strong>Perfil público:</strong> Basta abrir <code>insta-filter.onrender.com</code>, digitar o <code>@</code> e tocar em <em>Analisar Perfil</em>.</li>
-                <li><strong>Perfil privado ou com datas:</strong> Tocar em <em>Importar JSON manualmente</em> e selecionar <code>followers_1.json</code> e <code>following.json</code>.</li>
+                <li><strong>Perfil público:</strong> Abra <code>insta-filter.onrender.com</code>, digite o <code>@</code> e toque em <em>Analisar Perfil</em>.</li>
+                <li><strong>Perfil privado ou com datas:</strong> Toque em <em>Importar JSON manualmente</em> e selecione <code>followers_1.json</code> e <code>following.json</code>.</li>
               </ul>
             </div>
           </div>
 
           <div class="rounded-2xl p-4 bg-blue-600/10 dark:bg-blue-500/10 border border-blue-600/20 dark:border-sky-400/25 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-blue-900 dark:text-sky-200">
-              Dica pós-atualização: após o build voltar para <strong>Live</strong>, pressione <kbd class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-blue-950 border border-blue-300 dark:border-blue-800 text-[10px]">Ctrl + F5</kbd> para limpar o cache do navegador.
+              Dica pós-atualização: após o build voltar para <strong>Live</strong>, pressione <kbd class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-blue-950 border border-blue-300 dark:border-blue-800 text-[10px]">Ctrl + F5</kbd> para limpar o cache do navegador. Em caso de lentidão, revise logs e métricas de memória no painel do Render.
             </span>
           </div>
         </div>
@@ -719,17 +771,17 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-1.5">
+            <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-rose-400/35 dark:border-rose-500/30 space-y-1.5">
               <h3 class="font-bold text-slate-900 dark:text-white">Limite de RAM no Render Free (512 MB)</h3>
               <p class="text-slate-600 dark:text-slate-300/85 leading-relaxed">
-                Node + Chromium já ocupam ~250–300 MB. Prefira <strong>50 a 300 por lista</strong> (até ~600–800 em contas médias). Acima de 1.500 perfis o DOM pode estourar a RAM; use <em>"Todos disponíveis"</em> apenas no computador local.
+                Node + Chromium já consomem ~250–300 MB mesmo com GPU e aceleração de hardware desativadas. Para evitar <strong>reinicialização automática por falta de memória</strong>, limite a coleta a <strong>50–300 perfis por lista</strong> no plano gratuito. Para listas maiores (<em>"Todos disponíveis"</em>), execute localmente com <code>npm start</code> ou faça upgrade de instância.
               </p>
             </div>
 
             <div class="rounded-2xl p-4 bg-slate-50/90 dark:bg-[#060d1f]/80 border border-slate-200 dark:border-blue-900/60 space-y-1.5">
               <h3 class="font-bold text-slate-900 dark:text-white">Hibernação &amp; Contas Verificadas</h3>
               <p class="text-slate-600 dark:text-slate-300/85 leading-relaxed">
-                Containers gratuitos hibernam após <strong>15 min</strong> ociosos (~45–60s para reativar). Contas verificadas (selo azul) exibem apenas seguidores em comum por restrição nativa do Instagram.
+                Containers gratuitos hibernam após <strong>15 min</strong> ociosos (~45–60s para reativar). Contas verificadas (selo azul) exibem apenas seguidores em comum por restrição nativa do Instagram; se uma conta deixar de existir, marque-a como <strong>Indisponível</strong> no painel.
               </p>
             </div>
           </div>
@@ -821,26 +873,26 @@
       <div class="flex items-center gap-2">
         <span class="font-bold text-slate-700 dark:text-slate-200">InstaFilter</span>
         <span>•</span>
-        <span>Manual Interativo</span>
+        <span>Manual Interativo (Dez/2026)</span>
       </div>
       <div class="flex items-center gap-4">
         <a href="index.html" class="hover:text-blue-600 dark:hover:text-sky-400 transition">Painel Principal</a>
         <a href="https://insta-filter.onrender.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-sky-400 transition">Online (Render)</a>
-        <a href="https://github.com/Jottape7777" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-sky-400 transition">GitHub</a>
+        <a href="https://github.com/Jottape7777/Insta-Filter" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-sky-400 transition">GitHub</a>
       </div>
     </div>
   </footer>
 
   <!-- Modal Índice de Slides -->
-  <div id="indexModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="indexModal" role="dialog" aria-modal="true" aria-labelledby="indexModalTitle" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0c1833] border border-slate-200 dark:border-blue-800/70 p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Índice de Slides</h3>
-        <button type="button" id="closeIndexBtn" class="text-sm text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button>
+        <h3 id="indexModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Índice de Slides</h3>
+        <button type="button" id="closeIndexBtn" aria-label="Fechar índice" class="text-sm text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button>
       </div>
       <div id="indexGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-        Atalhos: <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">←</kbd> <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">→</kbd> navegar • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">R</kbd> roteiro • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">I</kbd> índice • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">Esc</kbd> fechar
+        Atalhos: <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">←</kbd> <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">→</kbd> navegar • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">R</kbd> roteiro • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">I</kbd> índice • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">F</kbd> tela cheia • <kbd class="px-1 rounded bg-slate-100 dark:bg-blue-950">Esc</kbd> fechar
       </p>
     </div>
   </div>
@@ -873,7 +925,11 @@
       } catch (e) {}
     }
 
-    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
+    let savedTheme = 'dark';
+    try {
+      savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+    } catch (e) {}
+    applyTheme(savedTheme);
 
     themeToggleBtn.addEventListener('click', () => {
       applyTheme(htmlEl.classList.contains('dark') ? 'light' : 'dark');
@@ -885,43 +941,43 @@
     const SPEAKER_NOTES = [
       {
         duration: '~25s',
-        text: 'Olá! Este é o InstaFilter, uma aplicação full-stack que desenvolvi com Node.js, Express, Playwright e Tailwind CSS para mapear e classificar conexões do Instagram sem depender de APIs externas pagas. Ele roda tanto localmente quanto hospedado via Docker no Render.'
+        text: 'Olá! Este é o InstaFilter, uma aplicação full-stack que desenvolvi com Node.js, Express, Playwright e Tailwind CSS para mapear conexões do Instagram sem APIs pagas. Ele conta com classificação de gênero, status de conta Ativa ou Indisponível, layout em cards no mobile e deploy via Docker no Render.'
       },
       {
         duration: '~30s',
-        text: 'O problema que motivou o projeto é que o Instagram não mostra de forma prática quem são seus seguidores mútuos, quem não retribui ou qual é a proporção de gênero do perfil. O InstaFilter resolve isso com dois modos: busca online por @username e importação offline dos JSONs oficiais da Meta.'
+        text: 'O problema que motivou o projeto é que o Instagram não mostra de forma prática quem são seus seguidores mútuos, quem não retribui, quais contas foram desativadas ou a proporção de gênero do público. O InstaFilter resolve isso online por @username e offline com importação dos JSONs oficiais da Meta.'
       },
       {
         duration: '~30s',
-        text: 'Aqui temos a arquitetura e a organização das pastas. O frontend concentra o painel, filtros e persistência local; o server.js expõe a rota Express e coordena o Playwright; e o Dockerfile prepara o Chromium no Linux para rodar no Render. Note que o auth.json fica bloqueado no .gitignore por segurança.'
+        text: 'Aqui vemos a arquitetura e a organização do repositório Insta-Filter. O frontend concentra o painel em cards mobile, filtros de gênero e status e persistência via localStorage; o server.js expõe a rota /api/instagram/:username e coordena o Playwright otimizado para Docker; e o auth.json fica protegido no .gitignore.'
       },
       {
         duration: '~35s',
-        text: 'Na coleta automatizada, o Playwright abre um Chromium headless autenticado pela conta secundária, intercepta as respostas JSON de rede enquanto faz rolagem híbrida com pausas humanizadas, valida o ID numérico do perfil, para antes das sugestões do Instagram e evita buscas simultâneas usando fila única com status 429.'
+        text: 'Na coleta automatizada, o Playwright roda um Chromium headless com flags de economia de memória — desativando GPU e aceleração por hardware — e flags anti-detecção para evitar bloqueios. Ele intercepta respostas JSON com rolagem híbrida, coleta seguidores e seguindo de forma isolada, para antes das sugestões e usa fila única com status 429.'
       },
       {
         duration: '~35s',
-        text: 'Uma dúvida comum é por que a coluna Data exibe "Via API" na busca pelo @ e uma data exata quando importamos o following.json. Isso acontece porque a API web do Instagram não retorna o timestamp da conexão — apenas o username, nome e foto — enquanto a exportação oficial da Meta traz o timestamp Unix completo.'
+        text: 'Uma dúvida comum é por que a coluna Data exibe "Via API" na busca pelo @ e uma data exata quando importamos o following.json. Isso ocorre porque a API web do Instagram não envia o timestamp da conexão — apenas username, nome e foto — enquanto a exportação oficial da Meta inclui o timestamp Unix completo.'
+      },
+      {
+        duration: '~35s',
+        text: 'O motor de gênero opera em duas camadas: primeiro analisa o nome completo ignorando títulos como Dr., Prof., MC e DJ; no fallback, analisa o @username com sobrenomes brasileiros. As correções manuais ficam salvas em instafilter_gender_overrides_v1. Além disso, o sistema agora permite marcar contas como Indisponíveis/Desativadas com filtro dedicado e persistência em instafilter_unavailable_overrides_v1.'
       },
       {
         duration: '~30s',
-        text: 'O motor de classificação de gênero opera em duas camadas: primeiro analisa o nome completo do perfil, ignorando títulos como Dr., Prof., MC e DJ; se não houver nome completo, entra a camada de fallback analisando o @username com sobrenomes brasileiros. E qualquer erro pode ser corrigido manualmente em M, F ou ?, salvando no localStorage.'
+        text: 'Na evolução visual, as linhas da tabela agora se convertem em cards compactos no celular e as grades se adaptam a tablets e monitores. O tema claro e azul escuro segue sincronizado via instafilter_theme_v1, os filtros combinam conexão, gênero e status, e os backups JSON e planilhas CSV em UTF-8 BOM já preservam todas as marcações manuais.'
       },
       {
         duration: '~25s',
-        text: 'Na última atualização visual, o sistema recebeu logo vetorial em SVG, favicon embutido, tema azul escuro sincronizado entre o painel e este manual, além de tabela responsiva com avatares coloridos. Também gera backup automático em JSON e exporta relatórios filtrados em CSV compatíveis com Excel.'
-      },
-      {
-        duration: '~25s',
-        text: 'Para rodar no computador local são quatro passos simples no terminal: clonar o repositório, instalar dependências e Chromium, gerar o arquivo auth.json com npm run login usando uma conta secundária e subir o servidor com npm start. Todos os comandos aqui possuem botão rápido de copiar.'
+        text: 'Para rodar localmente são quatro passos no terminal: clonar o repositório Insta-Filter, instalar dependências e o Chromium, gerar a sessão auth.json com npm run login usando conta secundária e iniciar o servidor com npm start. Todos os comandos contam com botão rápido de copiar.'
       },
       {
         duration: '~35s',
-        text: 'No deploy em nuvem pelo Render usando Docker, basta configurar a variável de ambiente INSTAGRAM_AUTH_JSON com o conteúdo do auth.json. Assim, quem acessa o link pelo celular não precisa fazer login no Chromium: o servidor executa tudo na nuvem e devolve o resultado direto no navegador.'
+        text: 'No deploy via Docker no Render, basta definir a variável INSTAGRAM_AUTH_JSON com o conteúdo do auth.json. Assim, quem acessa pelo celular não precisa logar no Chromium: o servidor executa na nuvem e entrega os resultados já em cards compactos. Se precisar diagnosticar estabilidade, basta checar logs e métricas de memória no painel do Render.'
       },
       {
         duration: '~35s',
-        text: 'Para fechar, dois pontos essenciais: segurança e memória. As contas pesquisadas têm risco zero — é leitura passiva de perfis públicos. Apenas a conta secundária usada na sessão assume risco de limite temporário. E no plano gratuito do Render de 512 MB, o ideal é usar limites de 50 a 300 perfis por lista. Obrigado!'
+        text: 'Para fechar, dois pontos fundamentais: segurança e memória. As contas pesquisadas têm risco zero — apenas leitura passiva. Somente a conta secundária usada no auth.json assume risco de limite temporário. E no plano gratuito do Render de 512 MB, mantenha a coleta entre 50 e no máximo 300 perfis por lista para evitar reinicialização automática por falta de memória. Obrigado!'
       }
     ];
 
@@ -962,7 +1018,6 @@
       if (parsed >= 0 && parsed < totalSlides) currentIndex = parsed;
     }
 
-    // Cria os indicadores (dots) e itens do índice
     function buildIndicatorsAndIndex() {
       dotsContainer.innerHTML = slides.map((s, i) => `
         <button
@@ -1039,6 +1094,7 @@
     function toggleNotes(force) {
       const shouldShow = typeof force === 'boolean' ? force : speakerNotesPanel.classList.contains('hidden');
       speakerNotesPanel.classList.toggle('hidden', !shouldShow);
+      toggleNotesBtn.setAttribute('aria-expanded', String(shouldShow));
       toggleNotesBtn.classList.toggle('ring-2', shouldShow);
       toggleNotesBtn.classList.toggle('ring-blue-500', shouldShow);
     }
@@ -1136,24 +1192,28 @@
       }
     }, { passive: true });
 
-    // Botões de copiar nos comandos do Slide 8
+    // Botões de copiar nos comandos do Slide 8 (feedback verde sem conflito de classe)
     document.querySelectorAll('.copy-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const codeEl = btn.closest('div')?.querySelector('.copy-target');
         if (!codeEl) return;
         const text = codeEl.textContent || '';
+        const original = btn.textContent;
         try {
           await navigator.clipboard.writeText(text);
-          const original = btn.textContent;
           btn.textContent = 'Copiado!';
-          btn.classList.add('bg-emerald-600', 'text-white');
+          btn.classList.remove('bg-slate-800', 'hover:bg-blue-600', 'text-slate-200');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'text-white');
           setTimeout(() => {
             btn.textContent = original;
-            btn.classList.remove('bg-emerald-600', 'text-white');
+            btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'text-white');
+            btn.classList.add('bg-slate-800', 'hover:bg-blue-600', 'text-slate-200');
           }, 1500);
         } catch (err) {
           btn.textContent = 'Erro';
-          setTimeout(() => (btn.textContent = 'Copiar'), 1200);
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1200);
         }
       });
     });
